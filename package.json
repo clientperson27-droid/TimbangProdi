@@ -1,0 +1,1 @@
+{ "name": "timbangprodi", "private": true, "type": "module", "scripts": { "bangun": "node alat/bangun.mjs", "situs": "node alat/bangun.mjs --keluar _situs" } }
