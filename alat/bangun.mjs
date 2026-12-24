@@ -10,7 +10,18 @@ import * as H from '../js/hitung.js';
 import * as T from '../js/tampilan.js';
 
 const AKAR = join(dirname(fileURLToPath(import.meta.url)), '..'), iK = process.argv.indexOf('--keluar'), KELUAR = iK > 0 ? join(AKAR, process.argv[iK + 1]) : AKAR;
-const situs = JSON.parse(readFileSync(join(AKAR, 'alat/situs.json'))), env = process.env;
+const env = process.env;
+/* situs.json diedit tangan: BOM dari Notepad, tag meta utuh, dan kutip miring dimaklumi. Kalau tetap rusak, situs tetap terbit dan pesannya jelas. */
+const situs = (() => {
+  const t = readFileSync(join(AKAR, 'alat/situs.json'), 'utf8').replace(/^\uFEFF/, '').replace(/[\u201c\u201d]/g, '"');
+  const kode = x => (String(x || '').match(/content\s*=\s*\\?["']([\w-]+)/i) || String(x || '').trim().match(/^([\w-]+)$/) || [])[1] || '';
+  try { const o = JSON.parse(t); return { ...o, googleSiteVerification: kode(o.googleSiteVerification) }; }
+  catch (g) {
+    const ambil = k => (t.match(new RegExp('"' + k + '"\\s*:\\s*"([^"]*)"')) || [])[1] || '';
+    console.warn('::warning file=alat/situs.json::Tulisan di alat/situs.json tidak rapi (' + g.message + '). Periksa tanda kutip dan komanya.');
+    return { alamat: ambil('alamat'), kontak: ambil('kontak'), googleSiteVerification: kode(t) || kode(ambil('googleSiteVerification')) };
+  }
+})();
 const alamat = (env.SITUS_URL || (env.VERCEL_PROJECT_PRODUCTION_URL && 'https://' + env.VERCEL_PROJECT_PRODUCTION_URL) || situs.alamat || '').replace(/^http:/, 'https:').replace(/\/+$/, '');
 const dasar = alamat ? new URL(alamat).pathname.replace(/\/$/, '') + '/' : null;
 const gas = (readFileSync(join(AKAR, 'js/config.js'), 'utf8').match(/https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/) || [env.GAS_URL || ''])[0];
@@ -84,4 +95,4 @@ writeFileSync(join(KELUAR, '404.html'), cetak(T.halaman('/tidak-ada/', D, S), da
 writeFileSync(join(KELUAR, 'robots.txt'), `User-agent: *\nAllow: /\n${alamat ? `\nSitemap: ${alamat}/sitemap.xml\n` : ''}`);
 if (alamat) writeFileSync(join(KELUAR, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${peta.map(j => `<url><loc>${T.e(alamat + j)}</loc></url>`).join('\n')}\n</urlset>\n`);
 else rmSync(join(KELUAR, 'sitemap.xml'), { force: true });
-console.log(`${jalur.length + 1} halaman dicetak ke ${KELUAR === AKAR ? 'folder ini' : KELUAR}. ${peta.length} boleh masuk Google. Data: ${asal}, ${D.ptn.length} PTN, ${D.prodi.length} prodi. Alamat: ${alamat || '(belum diisi, canonical dan sitemap dilewati)'}`);
+console.log(`${jalur.length + 1} halaman dicetak ke ${KELUAR === AKAR ? 'folder ini' : KELUAR}. ${peta.length} boleh masuk Google. Data: ${asal}, ${D.ptn.length} PTN, ${D.prodi.length} prodi. Alamat: ${alamat || '(belum diisi, canonical dan sitemap dilewati)'}. Verifikasi Google: ${situs.googleSiteVerification ? 'terpasang' : 'belum diisi'}.`);
