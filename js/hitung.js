@@ -1,7 +1,7 @@
 /* hitung.js — semua rumus TimbangProdi. Murni: tanpa DOM, tanpa jaringan.
    Dipakai peramban, skrip pembangun halaman, dan uji Node. */
-export const KUOTA = { A: 40, B: 30, C: 20 };
-export const BONUS_ERAPOR = 5;
+import { SITUS } from './situs.js';
+export const KUOTA = SITUS.kuota;
 export const MIN_ALUMNI = 3;
 export const BATAS_SETARA = 1;
 export const LABEL = [[5, 'Sangat ketat', 'sk'], [15, 'Ketat', 'kt'], [30, 'Sedang', 'sd'], [Infinity, 'Longgar', 'lg']];
@@ -46,7 +46,7 @@ export function rapor(S) {
 
 /** Perkiraan jumlah siswa eligible. Pembulatan ke bawah = angka yang aman. */
 export function kuota(sk) {
-  const pct = (KUOTA[sk.akre] || 0) + (sk.erapor && KUOTA[sk.akre] ? BONUS_ERAPOR : 0);
+  const pct = (KUOTA[sk.akre] || 0) + (sk.erapor && KUOTA[sk.akre] ? SITUS.tambah : 0);
   const siswa = bilangan(sk.siswa, 5000), rank = bilangan(sk.rank, 5000);
   if (!pct || !siswa) return { pct, siswa, rank, jumlah: null, status: 'kurang' };
   const jumlah = Math.floor(siswa * pct / 100);

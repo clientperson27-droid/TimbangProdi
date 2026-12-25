@@ -3,6 +3,7 @@
 import * as H from './hitung.js';
 import * as T from './tampilan.js';
 import { posisiTimbangan } from './seni.js';
+import { SITUS } from './situs.js';
 
 if (self !== top) { try { top.location = self.location.href; } catch (x) { document.documentElement.hidden = true; } }
 const AKAR = new URL('../', import.meta.url).pathname, CFG = window.APP_CONFIG || {}, GAS = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$|^http:\/\/localhost:\d+\//.test(CFG.GAS_URL || '') ? CFG.GAS_URL : '';
@@ -91,7 +92,7 @@ const AKSI = {
   dukung(b) { const m = S.mapel[b.dataset.i]; m.dukung = !m.dukung; ingat(); gambarUlang(`[data-aksi=dukung][data-i="${b.dataset.i}"]`); },
   'tambah-mapel'() { S.mapel.push({ nama: '', nilai: ['', '', '', '', ''], dukung: false }); ingat(); gambarUlang('#mn' + (S.mapel.length - 1)); },
   'hapus-mapel'(b) { S.mapel.splice(b.dataset.i, 1); if (!S.mapel.length) S.mapel = [{ nama: '', nilai: ['', '', '', '', ''], dukung: false }]; ingat(); gambarUlang('[data-aksi=tambah-mapel]'); },
-  'tambah-alumni'() { const a = S.alumni[S.tab]; a.push({ th: '2026', nilai: '', jenis: 'sama' }); ingat(); gambarUlang('#av' + (a.length - 1)); },
+  'tambah-alumni'() { const a = S.alumni[S.tab]; a.push({ th: String(SITUS.tahun - 1), nilai: '', jenis: 'sama' }); ingat(); gambarUlang('#av' + (a.length - 1)); },
   'hapus-alumni'(b) { S.alumni[S.tab].splice(b.dataset.i, 1); ingat(); gambarUlang('[data-aksi=tambah-alumni]'); },
   'pilih-saran'(b) { pilihProdi(+b.dataset.i, b.dataset.id); },
   'ganti-prodi'(b) { const i = +b.dataset.i; S.pilih[i] = ''; ingat(); segarkan('terpilih-' + i, 'aturan'); $('#cari-' + i)?.focus(); },
