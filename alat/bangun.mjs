@@ -29,7 +29,7 @@ const gas = (readFileSync(join(AKAR, 'js/config.js'), 'utf8').match(/https:\/\/s
 
 /* ---------- data: Apps Script bila tersambung, kalau gagal pakai berkas terakhir ---------- */
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/, teks = (v, n) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n), bil = v => v === null || v === '' || v === undefined ? null : Number.isInteger(+v) && +v >= 0 && +v < 1e6 ? +v : null;
-function saring(J) {
+function saring(J) { J = H.buka(J);
   const ptn = J.ptn.filter(t => SLUG.test(t.id) && t.nama).map(t => ({ id: t.id, nama: teks(t.nama, 120), singkat: teks(t.singkat, 40), prov: teks(t.prov, 40), jenis: teks(t.jenis, 20), situs: teks(t.situs, 200), contoh: !!t.contoh })), ada = new Set(ptn.map(t => t.id)), lihat = new Set();
   const prodi = J.prodi.filter(p => { const [a, b, c] = String(p.id).split('/'); if (c || !SLUG.test(a) || !SLUG.test(b || '') || !ada.has(p.ptn) || a !== p.ptn || lihat.has(p.id)) return false; lihat.add(p.id); return true; })
     .map(p => ({ id: p.id, ptn: p.ptn, nama: teks(p.nama, 140), jenjang: teks(p.jenjang, 12), prov: teks(p.prov, 40), porto: teks(p.porto, 80), th: (p.th || []).map(x => [bil(x[0]), bil(x[1]), bil(x[2])]).filter(x => x[0] >= 2015 && x[0] <= 2100).slice(0, 8), sumber: /^https:\/\/\S+$/.test(p.sumber || '') ? teks(p.sumber, 400) : '', tgl: teks(p.tgl, 10) }));
@@ -56,7 +56,7 @@ J = saring(J); const D = H.indeks(J), S = H.kosong();
 /* ---------- keluaran ---------- */
 if (KELUAR !== AKAR) { rmSync(KELUAR, { recursive: true, force: true }); mkdirSync(KELUAR, { recursive: true }); for (const f of ['css', 'js', 'img', 'font', 'admin', '.nojekyll', 'CNAME', 'vercel.json']) if (existsSync(join(AKAR, f))) cpSync(join(AKAR, f), join(KELUAR, f), { recursive: true }); }
 else if (existsSync(join(AKAR, 'ptn'))) rmSync(join(AKAR, 'ptn'), { recursive: true });
-mkdirSync(join(KELUAR, 'data'), { recursive: true }); writeFileSync(join(KELUAR, 'data/prodi.json'), JSON.stringify(J));
+mkdirSync(join(KELUAR, 'data'), { recursive: true }); cpSync(join(AKAR, 'img/favicon.ico'), join(KELUAR, 'favicon.ico')); writeFileSync(join(KELUAR, 'data/prodi.json'), JSON.stringify(H.rapatkan(J)));
 const sidik = createHash('sha1'); for (const f of ['css/gaya.css', ...readdirSync(join(AKAR, 'js')).map(x => 'js/' + x)]) sidik.update(readFileSync(join(AKAR, f))); sidik.update(JSON.stringify(SITUS)); const V = sidik.digest('hex').slice(0, 8);
 if (KELUAR !== AKAR || asal === 'Apps Script') writeFileSync(join(KELUAR, 'js/situs.js'), `/* Dicetak alat/bangun.mjs. Mengubahnya lewat panel admin, menu Tampilan situs. */\nexport const SITUS = ${JSON.stringify(SITUS)};\n`);
 writeFileSync(join(KELUAR, 'data/situs.json'), JSON.stringify(SITUS));
@@ -85,8 +85,9 @@ ${h.noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}${situs.go
 <meta property="og:description" content="${T.e(h.deskripsi)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0A5DA3">
-<link rel="icon" href="/img/ikon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/img/ikon-180.png">
+<link rel="icon" href="/img/rm-ikon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/img/rm-ikon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/img/rm-ikon-180.png">
 <link rel="preload" href="/font/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/gaya.css?v=${V}">
 <script src="/js/config.js?v=${V}"></script>

@@ -19,7 +19,7 @@ function bersih(o) {                                    // data tersimpan tidak 
   if (Array.isArray(o.mapel) && o.mapel.length) k.mapel = o.mapel.slice(0, 20).map(m => ({ nama: t(m.nama, 60), nilai: [0, 1, 2, 3, 4].map(i => t(m.nilai?.[i], 6)), dukung: !!m.dukung }));
   const s = o.sekolah || {}; k.sekolah = { prov: T.PROVINSI.includes(s.prov) ? s.prov : '', akre: H.KUOTA[s.akre] ? s.akre : '', erapor: !!s.erapor, siswa: t(s.siswa, 5), rank: t(s.rank, 5) };
   k.pilih = [0, 1].map(i => /^[a-z0-9-]+\/[a-z0-9-]+$/.test(o.pilih?.[i] || '') ? o.pilih[i] : ''); k.alumni = [0, 1].map(i => (Array.isArray(o.alumni?.[i]) ? o.alumni[i] : []).slice(0, 15).map(a => ({ th: t(a.th, 4), nilai: t(a.nilai, 6), jenis: a.jenis === 'rumpun' ? 'rumpun' : 'sama' })));
-  k.punya = o.punya === true || k.alumni.some(a => a.length > 0);
+  k.luar = [0, 1].map(i => o.luar?.[i] === true); k.punya = o.punya === true || k.alumni.some(a => a.length > 0);
   Object.keys(o.cek || {}).slice(0, 20).forEach(x => { if (/^[a-z0-9]{1,12}$/.test(x)) k.cek[x] = !!o.cek[x]; }); return k;
 }
 function muat() { for (const g of [sessionStorage, localStorage]) { try { const x = JSON.parse(g.getItem('tp')); if (x) return bersih(x); } catch (x) { } } return H.kosong(); }
@@ -79,8 +79,10 @@ let saranAktif = -1;
 function bukaSaran(inp) {
   const ul = document.getElementById('saran-' + inp.dataset.cari), lain = S.pilih[1 - inp.dataset.cari], q = inp.value.trim(); saranAktif = -1; inp.removeAttribute('aria-activedescendant');
   if (q.length < 2) { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); return; }
-  const a = H.cari(D, q, 12, p => p.id !== lain);
-  ul.innerHTML = a.length ? a.map((p, i) => { const k = H.keketatan(p); return `<li role="option" id="op${inp.dataset.cari}-${i}" aria-selected="false" data-aksi="pilih-saran" data-i="${inp.dataset.cari}" data-id="${T.e(p.id)}">${T.e(p.nama)} (${T.e(p.jenjang)})<span>${T.e(p.namaPtn)}${p.contoh ? ', data contoh' : ''}${k.kursi === null ? '' : `, ${H.ribu(k.kursi)} kursi`}</span></li>`; }).join('') : '<li class="tak">Tidak ketemu. Coba kata yang lebih pendek.</li>';
+  /* Provinsi sekolah didahulukan. Provinsi lain hanya muncul kalau dipilih, atau kalau di provinsi sekolah tidak ada. */
+  const pv = S.sekolah.prov, dalam = pv ? H.cari(D, q, 12, p => p.id !== lain && H.seprovinsi(p, pv)) : [], luar = pv && dalam.length && !S.luar[inp.dataset.cari] ? [] : H.cari(D, q, pv && dalam.length ? 12 : 20, p => p.id !== lain && !H.seprovinsi(p, pv)), a = [...dalam, ...luar];
+  const judul = i => !pv ? '' : i === 0 && dalam.length ? `<li class="kelompok" role="presentation">Di ${T.e(pv)}</li>` : i === dalam.length ? `<li class="kelompok" role="presentation">${dalam.length ? '' : `Tidak ada di ${T.e(pv)}. `}Di provinsi lain</li>` : '';
+  ul.innerHTML = a.length ? a.map((p, i) => { const k = H.keketatan(p); return `${judul(i)}<li role="option" id="op${inp.dataset.cari}-${i}" aria-selected="false" data-aksi="pilih-saran" data-i="${inp.dataset.cari}" data-id="${T.e(p.id)}">${T.e(p.nama)} (${T.e(p.jenjang)})<span>${T.e(p.namaPtn)}, ${T.e(p.prov)}${p.contoh ? ', data contoh' : ''}${k.kursi === null ? '' : `, ${H.ribu(k.kursi)} kursi`}</span></li>`; }).join('') : '<li class="tak">Tidak ketemu. Coba kata yang lebih pendek.</li>';
   ul.hidden = false; inp.setAttribute('aria-expanded', 'true');
 }
 function gerakSaran(inp, d) { const o = $$('[role=option]', document.getElementById('saran-' + inp.dataset.cari)); if (!o.length) return; saranAktif = (saranAktif + d + o.length) % o.length; o.forEach((x, i) => x.setAttribute('aria-selected', i === saranAktif)); o[saranAktif].scrollIntoView({ block: 'nearest' }); inp.setAttribute('aria-activedescendant', o[saranAktif].id); }
@@ -99,6 +101,7 @@ const AKSI = {
   'tambah-alumni'() { const a = S.alumni[S.tab]; a.push({ th: String(SITUS.tahun - 1), nilai: '', jenis: 'sama' }); ingat(); gambarUlang('#av' + (a.length - 1)); },
   'hapus-alumni'(b) { S.alumni[S.tab].splice(b.dataset.i, 1); ingat(); gambarUlang('[data-aksi=tambah-alumni]'); },
   'pilih-saran'(b) { pilihProdi(+b.dataset.i, b.dataset.id); },
+  cakupan(b) { const i = +b.dataset.i; S.luar[i] = b.dataset.nilai === '1'; ingat(); $$(`[data-aksi=cakupan][data-i="${i}"]`, isi).forEach(x => x.setAttribute('aria-pressed', x === b)); const inp = $('#cari-' + i); inp.focus(); bukaSaran(inp); },
   'ganti-prodi'(b) { const i = +b.dataset.i; S.pilih[i] = ''; ingat(); segarkan('terpilih-' + i, 'aturan'); $('#cari-' + i)?.focus(); },
   pilih(b) { const id = b.dataset.id; if (!S.pilih.includes(id)) { const i = !S.pilih[0] ? 0 : 1; const ganti = S.pilih[i]; S.pilih[i] = id; ingat(); roti(ganti ? 'Pilihan 2 diganti.' : `Masuk ke pilihan ${i + 1}.`); } pergi(AKAR + 'prodi/'); },
   cetak() { print(); },
