@@ -19,6 +19,7 @@ function bersih(o) {                                    // data tersimpan tidak 
   if (Array.isArray(o.mapel) && o.mapel.length) k.mapel = o.mapel.slice(0, 20).map(m => ({ nama: t(m.nama, 60), nilai: [0, 1, 2, 3, 4].map(i => t(m.nilai?.[i], 6)), dukung: !!m.dukung }));
   const s = o.sekolah || {}; k.sekolah = { prov: T.PROVINSI.includes(s.prov) ? s.prov : '', akre: H.KUOTA[s.akre] ? s.akre : '', erapor: !!s.erapor, siswa: t(s.siswa, 5), rank: t(s.rank, 5) };
   k.pilih = [0, 1].map(i => /^[a-z0-9-]+\/[a-z0-9-]+$/.test(o.pilih?.[i] || '') ? o.pilih[i] : ''); k.alumni = [0, 1].map(i => (Array.isArray(o.alumni?.[i]) ? o.alumni[i] : []).slice(0, 15).map(a => ({ th: t(a.th, 4), nilai: t(a.nilai, 6), jenis: a.jenis === 'rumpun' ? 'rumpun' : 'sama' })));
+  k.punya = o.punya === true || k.alumni.some(a => a.length > 0);
   Object.keys(o.cek || {}).slice(0, 20).forEach(x => { if (/^[a-z0-9]{1,12}$/.test(x)) k.cek[x] = !!o.cek[x]; }); return k;
 }
 function muat() { for (const g of [sessionStorage, localStorage]) { try { const x = JSON.parse(g.getItem('tp')); if (x) return bersih(x); } catch (x) { } } return H.kosong(); }
@@ -93,6 +94,8 @@ const AKSI = {
   dukung(b) { const m = S.mapel[b.dataset.i]; m.dukung = !m.dukung; ingat(); gambarUlang(`[data-aksi=dukung][data-i="${b.dataset.i}"]`); },
   'tambah-mapel'() { S.mapel.push({ nama: '', nilai: ['', '', '', '', ''], dukung: false }); ingat(); gambarUlang('#mn' + (S.mapel.length - 1)); },
   'hapus-mapel'(b) { S.mapel.splice(b.dataset.i, 1); if (!S.mapel.length) S.mapel = [{ nama: '', nilai: ['', '', '', '', ''], dukung: false }]; ingat(); gambarUlang('[data-aksi=tambah-mapel]'); },
+  'punya-alumni'() { const a = S.alumni[S.tab]; S.punya = true; while (a.length < 3) a.push({ th: String(SITUS.tahun - 1), nilai: '', jenis: 'sama' }); ingat(); gambarUlang('#av0'); },
+  'tanpa-alumni'() { S.punya = false; S.alumni = [[], []]; ingat(); pergi(AKAR + 'hasil/'); },
   'tambah-alumni'() { const a = S.alumni[S.tab]; a.push({ th: String(SITUS.tahun - 1), nilai: '', jenis: 'sama' }); ingat(); gambarUlang('#av' + (a.length - 1)); },
   'hapus-alumni'(b) { S.alumni[S.tab].splice(b.dataset.i, 1); ingat(); gambarUlang('[data-aksi=tambah-alumni]'); },
   'pilih-saran'(b) { pilihProdi(+b.dataset.i, b.dataset.id); },

@@ -59,16 +59,23 @@ export function riwayat(p) {
   const th = [...(p.th || [])].sort((a, b) => b[0] - a[0]);
   const peminat = Object.fromEntries(th.map(t => [t[0], t[2]]));
   return th.map(([tahun, kursi, minat]) => {
-    const lalu = peminat[tahun - 1];
-    return { tahun, kursi, minat, rasio: kursi > 0 && lalu > 0 ? kursi / lalu * 100 : null, minatLalu: lalu ?? null };
+    const lalu = peminat[tahun - 1], a = lalu > 0 ? [lalu, tahun - 1] : minat > 0 ? [minat, tahun] : [null, null];      // peminat tahun sebelumnya, kalau kosong tahun yang sama
+    return { tahun, kursi, minat, rasio: kursi > 0 && a[0] ? kursi / a[0] * 100 : null, dasar: a[0], tm: a[1] };
   });
 }
+const cap = rasio => { const l = rasio === null ? null : LABEL.find(x => bulat(rasio, 1) < x[0]); return { label: l ? l[1] : null, kode: l ? l[2] : null }; };
 export function keketatan(p) {
   const semua = riwayat(p), r = semua.filter(x => x.kursi !== null && x.kursi !== undefined)[0], m = semua.find(x => x.minat > 0), akhir = m ? { tahun: m.tahun, minat: m.minat } : null;   // akhir = peminat terbaru yang ada, tahun berapa pun
-  if (!r) return { tahun: null, kursi: null, minat: null, rasio: null, label: null, kode: null, akhir };
-  const l = r.rasio === null ? null : LABEL.find(x => bulat(r.rasio, 1) < x[0]);
-  return { tahun: r.tahun, kursi: r.kursi, minat: r.minatLalu, rasio: r.rasio, label: l ? l[1] : null, kode: l ? l[2] : null, akhir };
+  if (!r) return { tahun: null, kursi: null, minat: null, rasio: null, label: null, kode: null, tm: null, akhir };
+  return { tahun: r.tahun, kursi: r.kursi, minat: r.dasar, tm: r.tm, rasio: r.rasio, ...cap(r.rasio), akhir };
 }
+
+/** Peluang rata-rata SEMUA pendaftar satu prodi: kursi dibagi peminat, dari pasangan tahun terbaru. Tidak memakai nilai siswa. */
+export function peluang(p) {
+  const x = riwayat(p).find(x => x.rasio !== null); if (!x) return null;
+  const persen = Math.min(100, x.rasio); return { kursi: x.kursi, tk: x.tahun, minat: x.dasar, tm: x.tm, persen, seratus: Math.round(persen), rasio: x.rasio, ...cap(x.rasio) };
+}
+export function kalimatPeluang(c) { return c.persen >= 100 ? 'Kursinya cukup untuk semua pendaftar' : `${c.seratus < 1 ? 'Kurang dari 1' : 'Sekitar ' + c.seratus} dari 100 pendaftar dapat kursi`; }
 
 export function median(a) {
   if (!a.length) return null;
@@ -145,4 +152,4 @@ export function indeks(J) {
 }
 export const kosong = () => ({ v: 1, cara: 'cepat', sem: ['', '', '', '', ''], semAktif: 0,
   mapel: ['Pendidikan Agama', 'Bahasa Indonesia', 'Matematika', 'Bahasa Inggris'].map(nama => ({ nama, nilai: ['', '', '', '', ''], dukung: false })),
-  sekolah: { prov: '', akre: '', erapor: false, siswa: '', rank: '' }, pilih: ['', ''], tab: 0, alumni: [[], []], cek: {} });
+  sekolah: { prov: '', akre: '', erapor: false, siswa: '', rank: '' }, pilih: ['', ''], tab: 0, punya: false, alumni: [[], []], cek: {} });

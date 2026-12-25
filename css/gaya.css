@@ -58,7 +58,10 @@ button { cursor: pointer } img, svg { display: block }
 .hasil { padding: 18px 0 74px } .hasil .gunung { height: 130px } .hasil::after { height: 44px } .hasil .a2 { left: 12%; top: 30% }
 .hasil-atas { display: grid; justify-items: center; text-align: center; gap: 8px } .hasil-atas .timbangan { max-width: 370px } .hasil-atas a { color: #fff }
 .hasil h1 { font-size: clamp(27px, 4.4vw, 44px); font-weight: 700 }
-.hasil-atas p { max-width: 60ch } .hasil-atas .ruas { margin-top: 8px }
+.cincin { width: min(290px, 68vw); height: auto; margin: 6px 0 2px } .cincin .c-dasar { stroke: #fff; opacity: .24 } .cincin .c-isi { stroke: var(--kuning); animation: putar .75s cubic-bezier(.2,.7,.2,1) } .cincin .c-kosong { stroke: #fff; opacity: .45 } .cincin text { fill: #fff } .cincin .c-ket { font-family: var(--isi) } @keyframes putar { from { stroke-dasharray: 0 100 } }
+.legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; font-size: 16px; margin-bottom: 6px } .legenda li { display: flex; align-items: center; gap: 8px } .legenda i { width: 14px; height: 14px; border-radius: 4px; background: var(--kuning) } .legenda .l-dasar { background: rgba(255,255,255,.4) }
+.panel-timbang { justify-items: center; text-align: center } .panel-timbang .timbangan { width: 100%; max-width: 340px; height: auto } .panel-timbang p { font: 650 20px/1.35 var(--judul) }
+.hasil-atas p { max-width: 60ch } .hasil-atas > p:last-child { margin-bottom: 60px } .hasil-atas .ruas { margin-top: 8px }
 
 /* kartu kertas */
 .kartu { position: relative; filter: drop-shadow(0 8px 14px rgba(16,60,110,.13)) }
@@ -97,7 +100,9 @@ textarea.isian { height: auto; padding: 12px 14px; line-height: 1.5; resize: ver
 /* tata letak alur */
 .isi-hal { padding-top: 26px; padding-bottom: 60px; display: grid; gap: 26px } .isi-hal > * { min-width: 0 }
 .dua { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(290px, 1fr); gap: 26px; align-items: start } .dua > * { min-width: 0 } .samping { display: grid; gap: 20px }
-.tumpuk { display: grid; gap: 12px } .aksi-bawah { display: flex; justify-content: space-between; align-items: center; gap: 14px }
+.tumpuk { display: grid; gap: 12px } .dua > .tumpuk { gap: 26px; align-content: start }
+.jawab { display: grid; grid-template-columns: 1fr 1fr; gap: 14px } .jawab > * { display: grid; gap: 4px; align-content: center; min-height: 104px; padding: 18px 20px; border: 2px solid var(--biru); border-radius: var(--r); background: var(--kertas); color: var(--tinta); font: 400 16px/1.45 var(--isi); text-align: left; text-decoration: none; cursor: pointer; transition: background .13s, transform .13s } .jawab > :hover { background: var(--hal) } .jawab > :active { transform: translateY(1px) } .jawab strong { font: 650 21px/1.3 var(--judul); color: var(--taut) } .jawab span { color: var(--redup) }
+.simpul > div { display: grid; grid-template-columns: 120px 1fr; gap: 4px 18px; padding: 14px 0; border-top: 1px solid var(--garis) } .simpul > div:first-child { border-top: 0; padding-top: 0 } .simpul dt { padding-top: 3px } .simpul dd { display: grid; gap: 2px } .simpul strong { font: 650 20px/1.35 var(--judul) } .simpul span { font-size: 16px } .aksi-bawah { display: flex; justify-content: space-between; align-items: center; gap: 14px }
 .langkah ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px } .langkah a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 4px 8px; text-decoration: none; color: var(--redup); font-weight: 600; font-size: 16px; border-bottom: 4px solid var(--garis) } .langkah a:hover { color: var(--taut) }
 .no { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #DDEBF5; font: 600 15px var(--judul); color: var(--tinta) } .no .ik { width: 17px; height: 17px; stroke-width: 3 }
 .lewat a { color: var(--tinta); border-color: var(--biru) } .lewat .no { background: var(--biru); color: #fff } .langkah [aria-current] { color: var(--tinta); border-color: var(--kuning) } .langkah [aria-current] .no { background: var(--kuning) }
@@ -113,7 +118,7 @@ textarea.isian { height: auto; padding: 12px 14px; line-height: 1.5; resize: ver
 .kartu2 { align-items: start } .melimpah:focus-within { z-index: 3 }
 
 /* hasil */
-.strip { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--kertas); border-radius: var(--r-kartu); margin-bottom: 26px; filter: drop-shadow(0 8px 14px rgba(16,60,110,.13)) } .strip div { padding: 18px 24px } .strip div + div { border-left: 1px solid var(--garis) } .strip dd { font: 650 23px/1.3 var(--judul) } .strip .redup { font: 400 17px var(--isi) }
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--kertas); border-radius: var(--r-kartu); margin-bottom: 26px; filter: drop-shadow(0 8px 14px rgba(16,60,110,.13)) } .strip div { padding: 18px 24px } .strip div + div { border-left: 1px solid var(--garis) } .strip dd { font: 650 23px/1.3 var(--judul) } .strip .redup { font: 400 17px var(--isi) }
 .banding { table-layout: fixed } table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums } th { text-align: left; font-weight: 600 }
 .banding th, .banding td { padding: 13px 12px 13px 0; border-bottom: 1px solid var(--garis); vertical-align: top; overflow-wrap: break-word } .banding thead th { font: 650 19px/1.3 var(--judul) } .banding thead small { display: block; font: 600 15px var(--isi); color: var(--redup) } .banding tbody th { color: var(--redup); font-size: 16px }
 .tanya li + li { border-top: 1px solid var(--garis) } .kurang li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--garis); font-weight: 600 }
@@ -152,7 +157,8 @@ form { display: grid; gap: 18px } .madu { position: absolute; left: -9999px }
   .langkah a { flex-direction: column; gap: 3px; font-size: 14px; padding: 4px 0 6px; text-align: center } .isi-hal { padding-top: 14px; gap: 18px; padding-bottom: 36px }
   .mapel li { grid-template-columns: 92px minmax(0, 1fr) 44px } .m-nama { grid-column: 1 / 3 } .m-hapus { grid-column: 3; grid-row: 1 } .m-dukung { justify-self: start } .ruas.gulir { display: grid; grid-template-columns: repeat(5, 1fr) } .ruas.gulir small { display: none } .ruas.gulir button { padding: 4px 2px }
   .alumni li { grid-template-columns: 1fr calc(50% - 60px) 44px; gap: 12px 10px } .alumni li > .bidang:nth-child(2) { grid-column: 2 / 4 } .alumni li > .bidang:nth-child(3) { grid-column: 1 / 3 }
-  .strip { grid-template-columns: 1fr } .strip div { padding: 12px 18px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px } .strip div + div { border-left: 0; border-top: 1px solid var(--garis) } .strip dd { font-size: 18px; text-align: right; flex: none }
+  .jawab { grid-template-columns: 1fr } .jawab > * { min-height: 84px; padding: 14px 18px } .simpul > div { grid-template-columns: 1fr } .dua > .tumpuk { gap: 18px }
+  .strip { grid-auto-flow: row } .strip div { padding: 12px 18px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px } .strip div + div { border-left: 0; border-top: 1px solid var(--garis) } .strip dd { font-size: 18px; text-align: right; flex: none }
   .saring { grid-template-columns: 1fr 1fr } .saring > .bidang:last-child:nth-child(4) { grid-column: 1 / -1 } .dua-kolom { grid-template-columns: 1fr } .bagian { padding-top: 40px }
   .daftar-ptn a { padding: 12px 14px; gap: 10px; flex-wrap: wrap } .daftar-ptn a > .ik { margin-left: auto } .daftar-ptn a > span:first-child { flex-basis: 70% }
   .tabel-prodi, .tabel-prodi tbody { display: block } .tabel-prodi thead { display: none } .tabel-prodi tr { display: grid; grid-template-columns: 64px 64px 1fr auto; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--garis); align-items: end } .tabel-prodi th, .tabel-prodi td { border: 0; padding: 0; text-align: left } .tabel-prodi tbody th { grid-column: 1 / -1 } .tabel-prodi tbody a { padding: 6px 0 } .tabel-prodi td[data-l]::before { content: attr(data-l); display: block; font-size: 14px; color: var(--redup) } .tabel-prodi td.kn { padding: 0; text-align: left } .tabel-prodi td[data-l=Peminat] { grid-column: 3 / -1 } .tabel-prodi td[data-l=Keketatan] { grid-column: 1 / 4 } .tabel-prodi td:last-child { grid-column: 4; text-align: right }
@@ -160,4 +166,4 @@ form { display: grid; gap: 18px } .madu { position: absolute; left: -9999px }
   .banding th, .banding td { padding-right: 8px; font-size: 16px } .banding thead th { font-size: 15px } .banding tbody th { font-size: 14.5px } td .redup { white-space: nowrap } .banding thead th:first-child { width: 30% } .banding .pil { white-space: normal; border-radius: 10px; gap: 0 6px; flex-wrap: wrap }
 }
 @media (max-width: 420px) { .berdua:not(.kartu2) { gap: 12px } .jadwal ol { grid-template-columns: 1fr } .ruas button { padding: 4px 11px } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }

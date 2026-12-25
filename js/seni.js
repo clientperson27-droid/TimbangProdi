@@ -10,6 +10,11 @@ export function posisiTimbangan(a) {
   return { palang: `rotate(${a.toFixed(2)} 200 64)`, kiri: t(l), kanan: t(q) };
 }
 /** Timbangan origami. kiri = angka rapor (teks), kanan = nilai tengah alumni atau null. */
+/** Grafik lingkaran peluang: bagian kuning = pendaftar yang dapat kursi. persen null = belum ada datanya. */
+export function cincin(persen, teks, alt) {
+  const lingkar = (k, x = '') => `<circle class="${k}" cx="130" cy="130" r="104" fill="none" stroke-width="30" ${x}></circle>`;
+  return `<svg class="cincin" viewBox="0 0 260 260" role="img" aria-label="${alt}">${persen === null ? lingkar('c-kosong', 'pathLength="100" stroke-dasharray="1.6 1.4"') : lingkar('c-dasar') + lingkar('c-isi', `pathLength="100" stroke-dasharray="${Math.max(0.6, persen).toFixed(2)} 100" transform="rotate(-90 130 130)"`)}<text x="130" y="${persen === null ? 150 : 138}" text-anchor="middle" class="t-berat c-angka" font-size="${persen === null ? 64 : 52}">${teks}</text>${persen === null ? '' : '<text x="130" y="166" text-anchor="middle" class="c-ket" font-size="17">peluang rata-rata</text>'}</svg>`;
+}
 export function timbangan(kiri, kanan, a, alt) {
   const p = posisiTimbangan(a), tali = '<path d="M0 0L-52 84M0 0L52 84" stroke="#FFFFFF" stroke-width="2" fill="none"></path>';
   const teks = (y, uk, isi, w = INK) => `<text x="0" y="${y}" text-anchor="middle" class="t-berat" font-size="${uk}" fill="${w}">${isi}</text>`;
