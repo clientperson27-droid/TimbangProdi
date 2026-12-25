@@ -32,7 +32,7 @@ const pasang = (el, html) => { el.innerHTML = T.tautkan(html, AKAR); };
 const jalurDari = u => { let p = u.pathname.startsWith(AKAR) ? '/' + u.pathname.slice(AKAR.length) : u.pathname; p = p.replace(/index\.html$/, ''); return p.endsWith('/') ? p : p + '/'; };
 function gambar(jalur, o = {}) {
   const h = T.halaman(jalur, D, S, L); pasang(isi, h.isi); isi.className = h.kelas || ''; kini = jalur; document.title = h.judul.includes('TimbangProdi') ? h.judul : h.judul + ' | TimbangProdi';
-  $$('#menu a').forEach(a => { const on = T.menuAktif(jalur) === jalurDari(new URL(a.href)); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  $$('#menu a').forEach(a => { const on = T.menuAktif(jalur, T.ikutAlumni(S)) === jalurDari(new URL(a.href)); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   tandaiJadwal(); if (!o.diam) validasiSemua();
   return h;
 }
@@ -86,23 +86,22 @@ function bukaSaran(inp) {
   ul.hidden = false; inp.setAttribute('aria-expanded', 'true');
 }
 function gerakSaran(inp, d) { const o = $$('[role=option]', document.getElementById('saran-' + inp.dataset.cari)); if (!o.length) return; saranAktif = (saranAktif + d + o.length) % o.length; o.forEach((x, i) => x.setAttribute('aria-selected', i === saranAktif)); o[saranAktif].scrollIntoView({ block: 'nearest' }); inp.setAttribute('aria-activedescendant', o[saranAktif].id); }
-function pilihProdi(i, id) { S.pilih[i] = id; S.cek = {}; ingat(); segarkan('terpilih-' + i, 'aturan'); $(`[data-aksi=ganti-prodi][data-i="${i}"]`, isi)?.focus(); }
+function pilihProdi(i, id) { S.pilih[i] = id; S.cek = {}; ingat(); segarkan('terpilih-' + i, 'aturan', 'tanya-alumni'); $(`[data-aksi=ganti-prodi][data-i="${i}"]`, isi)?.focus(); }
 
 /* ---------- aksi tombol ---------- */
 const AKSI = {
   menu(b) { const m = $('#menu').classList.toggle('buka'); b.setAttribute('aria-expanded', m); },
-  'ke-mapel'() { setel('cara', 'mapel'); pergi(AKAR + 'rapor/'); },
-  setel(b) { const j = b.dataset.jalur, v = b.dataset.nilai, lama = $('.timbangan', isi)?.dataset.sudut; setel(j, /^(semAktif|tab)$/.test(j) ? +v : j === 'sekolah.akre' && S.sekolah.akre === v ? '' : v); gambarUlang(`[data-jalur="${j}"][data-nilai="${v}"]`); if (j === 'tab' && lama !== undefined) { const s = $('.timbangan', isi); s && miringkan(s, +lama, +s.dataset.sudut); } },
+  setel(b) { const j = b.dataset.jalur, v = b.dataset.nilai, lama = $('.timbangan', isi)?.dataset.sudut; setel(j, /^(semAktif|tab)$/.test(j) ? +v : j === 'sekolah.akre' && S.sekolah.akre === v ? '' : v); if (j === 'sekolah.akre') { $$('[data-jalur="sekolah.akre"]', isi).forEach(x => x.setAttribute('aria-pressed', S.sekolah.akre === x.dataset.nilai)); segarkan('kuota'); return; } gambarUlang(`[data-jalur="${j}"][data-nilai="${v}"]`); if (j === 'tab' && lama !== undefined) { const s = $('.timbangan', isi); s && miringkan(s, +lama, +s.dataset.sudut); } },
   dukung(b) { const m = S.mapel[b.dataset.i]; m.dukung = !m.dukung; ingat(); gambarUlang(`[data-aksi=dukung][data-i="${b.dataset.i}"]`); },
   'tambah-mapel'() { S.mapel.push({ nama: '', nilai: ['', '', '', '', ''], dukung: false }); ingat(); gambarUlang('#mn' + (S.mapel.length - 1)); },
   'hapus-mapel'(b) { S.mapel.splice(b.dataset.i, 1); if (!S.mapel.length) S.mapel = [{ nama: '', nilai: ['', '', '', '', ''], dukung: false }]; ingat(); gambarUlang('[data-aksi=tambah-mapel]'); },
-  'punya-alumni'() { const a = S.alumni[S.tab]; S.punya = true; while (a.length < 3) a.push({ th: String(SITUS.tahun - 1), nilai: '', jenis: 'sama' }); ingat(); gambarUlang('#av0'); },
+  'punya-alumni'() { if (!S.pilih[S.tab] && S.pilih[1 - S.tab]) S.tab = 1 - S.tab; const a = S.alumni[S.tab]; S.punya = true; while (a.length < 3) a.push({ th: String(SITUS.tahun - 1), nilai: '', jenis: 'sama' }); ingat(); if (kini === '/alumni/') gambarUlang('#av0'); else pergi(AKAR + 'alumni/'); },
   'tanpa-alumni'() { S.punya = false; S.alumni = [[], []]; ingat(); pergi(AKAR + 'hasil/'); },
   'tambah-alumni'() { const a = S.alumni[S.tab]; a.push({ th: String(SITUS.tahun - 1), nilai: '', jenis: 'sama' }); ingat(); gambarUlang('#av' + (a.length - 1)); },
   'hapus-alumni'(b) { S.alumni[S.tab].splice(b.dataset.i, 1); ingat(); gambarUlang('[data-aksi=tambah-alumni]'); },
   'pilih-saran'(b) { pilihProdi(+b.dataset.i, b.dataset.id); },
   cakupan(b) { const i = +b.dataset.i; S.luar[i] = b.dataset.nilai === '1'; ingat(); $$(`[data-aksi=cakupan][data-i="${i}"]`, isi).forEach(x => x.setAttribute('aria-pressed', x === b)); const inp = $('#cari-' + i); inp.focus(); bukaSaran(inp); },
-  'ganti-prodi'(b) { const i = +b.dataset.i; S.pilih[i] = ''; ingat(); segarkan('terpilih-' + i, 'aturan'); $('#cari-' + i)?.focus(); },
+  'ganti-prodi'(b) { const i = +b.dataset.i; S.pilih[i] = ''; ingat(); segarkan('terpilih-' + i, 'aturan', 'tanya-alumni'); $('#cari-' + i)?.focus(); },
   pilih(b) { const id = b.dataset.id; if (!S.pilih.includes(id)) { const i = !S.pilih[0] ? 0 : 1; const ganti = S.pilih[i]; S.pilih[i] = id; ingat(); roti(ganti ? 'Pilihan 2 diganti.' : `Masuk ke pilihan ${i + 1}.`); } pergi(AKAR + 'prodi/'); },
   cetak() { print(); },
   simpan() { try { localStorage.setItem('tp', JSON.stringify(S)); roti('Isianmu tersimpan di perangkat ini.'); } catch (x) { roti('Peramban ini tidak mengizinkan penyimpanan.'); } },
@@ -118,7 +117,7 @@ document.addEventListener('click', ev => {
 });
 document.addEventListener('input', ev => {
   const el = ev.target;
-  if (el.dataset.isi && el.type !== 'checkbox' && el.tagName !== 'SELECT') { setel(el.dataset.isi, el.value); if (el.getAttribute('aria-invalid')) periksa(el); segarkan('hasil-cepat', 'timbang-awal', 'ringkas-rapor', 'kuota', 'ringkas-alumni'); }
+  if (el.dataset.isi && el.type !== 'checkbox' && el.tagName !== 'SELECT') { setel(el.dataset.isi, el.value); if (el.getAttribute('aria-invalid')) periksa(el); segarkan('ringkas-rapor', 'kuota', 'ringkas-alumni'); }
   else if (el.dataset.cari) bukaSaran(el);
   else if (el.dataset.saring === 'q') { (L.f = L.f || {}).q = el.value; L.f.n = 30; const w4 = $('[data-wadah-404]', isi); if (w4) siap.then(() => pasang(w4, el.value.trim() ? T.WADAH.direktori(D, S, L) : '')); else segarkan('direktori'); }
   else if (el.dataset.tabel === 'qp') { L.qp = el.value; tabelPtn(); }
