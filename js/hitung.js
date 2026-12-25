@@ -64,10 +64,10 @@ export function riwayat(p) {
   });
 }
 export function keketatan(p) {
-  const r = riwayat(p).filter(x => x.kursi !== null && x.kursi !== undefined)[0];
-  if (!r) return { tahun: null, kursi: null, minat: null, rasio: null, label: null, kode: null };
+  const semua = riwayat(p), r = semua.filter(x => x.kursi !== null && x.kursi !== undefined)[0], m = semua.find(x => x.minat > 0), akhir = m ? { tahun: m.tahun, minat: m.minat } : null;   // akhir = peminat terbaru yang ada, tahun berapa pun
+  if (!r) return { tahun: null, kursi: null, minat: null, rasio: null, label: null, kode: null, akhir };
   const l = r.rasio === null ? null : LABEL.find(x => bulat(r.rasio, 1) < x[0]);
-  return { tahun: r.tahun, kursi: r.kursi, minat: r.minatLalu, rasio: r.rasio, label: l ? l[1] : null, kode: l ? l[2] : null };
+  return { tahun: r.tahun, kursi: r.kursi, minat: r.minatLalu, rasio: r.rasio, label: l ? l[1] : null, kode: l ? l[2] : null, akhir };
 }
 
 export function median(a) {
@@ -134,8 +134,10 @@ export function serumpun(D, p, batas = 5) {
 }
 
 /** Data mentah JSON → indeks siap pakai. Baris yang tidak punya PTN dibuang. */
+/** Singkatan yang biasa diketik siswa. Dipakai kalau singkatan di panel admin kosong. */
+const SINGKATAN = { 'universitas-pendidikan-indonesia': 'UPI', 'universitas-gadjah-mada': 'UGM', 'universitas-diponegoro': 'Undip', 'universitas-sultan-ageng-tirtayasa': 'Untirta', 'universitas-islam-negeri-sunan-gunung-djati': 'UIN Bandung', 'universitas-padjadjaran': 'Unpad', 'universitas-siliwangi': 'Unsil', 'institut-teknologi-bandung': 'ITB', 'institut-pertanian-bogor': 'IPB', 'ipb-university': 'IPB', 'universitas-singaperbangsa-karawang': 'Unsika', 'universitas-indonesia': 'UI', 'universitas-airlangga': 'Unair', 'universitas-brawijaya': 'UB', 'universitas-negeri-malang': 'UM', 'universitas-negeri-yogyakarta': 'UNY', 'universitas-negeri-semarang': 'Unnes', 'universitas-negeri-surabaya': 'Unesa', 'universitas-negeri-jakarta': 'UNJ', 'universitas-sebelas-maret': 'UNS', 'universitas-jenderal-soedirman': 'Unsoed', 'institut-teknologi-sepuluh-nopember': 'ITS', 'universitas-lampung': 'Unila', 'universitas-pembangunan-nasional-veteran-jakarta': 'UPNVJ' };
 export function indeks(J) {
-  const ptn = [...J.ptn].sort((a, b) => (a.contoh ? 1 : 0) - (b.contoh ? 1 : 0) || a.nama.localeCompare(b.nama, 'id'));
+  const ptn = J.ptn.map(t => ({ ...t, singkat: t.singkat || SINGKATAN[t.id] || '' })).sort((a, b) => (a.contoh ? 1 : 0) - (b.contoh ? 1 : 0) || a.nama.localeCompare(b.nama, 'id'));
   const peta = Object.fromEntries(ptn.map(t => [t.id, { ...t, prodi: [] }]));
   const prodi = [], perId = {};
   J.prodi.forEach(x => { const t = peta[x.ptn]; if (!t || !Array.isArray(x.th)) return; const p = { ...x, provPtn: t.prov, namaPtn: t.nama, singkatPtn: t.singkat || t.nama, contoh: !!t.contoh }; p.kunci = kunciCari(p, t); prodi.push(p); perId[p.id] = p; t.prodi.push(p); });
