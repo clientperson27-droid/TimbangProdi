@@ -37,6 +37,7 @@ function gambar(jalur, o = {}) {
 }
 function gambarUlang(fokus) { gambar(kini); if (fokus) { const x = $(fokus, isi); x && x.focus(); } }
 function segarkan(...nama) { $$('[data-wadah]', isi).forEach(w => { if (nama.length && !nama.includes(w.dataset.wadah)) return; const f = T.WADAH[w.dataset.wadah]; if (f) pasang(w, f(D, S, L)); }); }
+const tabelPtn = () => siap.then(() => { if (D.petaPtn[L.ptn]) segarkan('tabel-ptn'); });          // menunggu data kalau diketik sebelum selesai dimuat
 function tandaiJadwal() { const t = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10); $$('[data-sampai]', isi).forEach(l => l.classList.toggle('lampau', l.dataset.sampai < t)); }
 function miringkan(svg, dari, ke) {
   const set = a => { const p = posisiTimbangan(a); for (const b of ['palang', 'kiri', 'kanan']) $(`[data-bag=${b}]`, svg).setAttribute('transform', p[b]); };
@@ -114,13 +115,13 @@ document.addEventListener('input', ev => {
   if (el.dataset.isi && el.type !== 'checkbox' && el.tagName !== 'SELECT') { setel(el.dataset.isi, el.value); if (el.getAttribute('aria-invalid')) periksa(el); segarkan('hasil-cepat', 'timbang-awal', 'ringkas-rapor', 'kuota', 'ringkas-alumni'); }
   else if (el.dataset.cari) bukaSaran(el);
   else if (el.dataset.saring === 'q') { (L.f = L.f || {}).q = el.value; L.f.n = 30; const w4 = $('[data-wadah-404]', isi); if (w4) siap.then(() => pasang(w4, el.value.trim() ? T.WADAH.direktori(D, S, L) : '')); else segarkan('direktori'); }
-  else if (el.dataset.tabel === 'qp') { L.qp = el.value; segarkan('tabel-ptn'); }
+  else if (el.dataset.tabel === 'qp') { L.qp = el.value; tabelPtn(); }
 });
 document.addEventListener('change', ev => {
   const el = ev.target;
   if (el.dataset.isi) { if (el.type === 'checkbox') setel(el.dataset.isi, el.checked); else if (el.tagName === 'SELECT') setel(el.dataset.isi, el.value); else periksa(el); if (!el.dataset.isi.startsWith('cek.')) segarkan('kuota', 'ringkas-alumni'); }
   else if (el.dataset.saring && el.dataset.saring !== 'q') { (L.f = L.f || {})[el.dataset.saring] = el.value; L.f.n = 30; segarkan('direktori'); }
-  else if (el.dataset.tabel === 'urut') { L.urut = el.value; segarkan('tabel-ptn'); }
+  else if (el.dataset.tabel === 'urut') { L.urut = el.value; tabelPtn(); }
 });
 document.addEventListener('keydown', ev => {
   const el = ev.target; if (ev.key === 'Escape') { $$('.saran', isi).forEach(u => { u.hidden = true; }); tutupMenu(); }
@@ -144,8 +145,9 @@ document.addEventListener('submit', async ev => {
 /* ---------- mulai ---------- */
 $$('a[href]').forEach(a => { if (a.origin === location.origin && !a.getAttribute('href').startsWith('#')) a.setAttribute('href', a.pathname + a.search + a.hash); });   // tautan relatif → tetap, sebelum alamat berubah
 (async function () {
-  const j = jalurDari(location), adaIsian = JSON.stringify(S) !== JSON.stringify(H.kosong()), tak = document.body.dataset.hal === '404'; kini = j; L.gas = !!GAS; tandaiJadwal();
+  const j = jalurDari(location), adaIsian = JSON.stringify(S) !== JSON.stringify(H.kosong()), tak = document.body.dataset.hal === '404'; kini = j; L.gas = !!GAS; L.ptn = (/^\/ptn\/([a-z0-9-]+)\/$/.exec(j) || [])[1]; tandaiJadwal();   // halaman PTN yang dibuka langsung tidak lewat gambar()
   if (T.PAKAI_ISIAN.has(j) && adaIsian && !butuhData(j)) gambar(j);
+  $$('[data-tabel]', isi).forEach(el => { const k = el.dataset.tabel; L[k] = el.value; if (k === 'qp' ? el.value : el.value !== 'nama') tabelPtn(); });   // isian yang dikembalikan peramban
   await siap; L.p = namaLapor(new URLSearchParams(location.search).get('p'));
   if (tak) { if (!T.halaman(j, D, S, L).takAda) gambar(j); }               // prodi baru yang halamannya belum dicetak
   else if (butuhData(j) && T.PAKAI_ISIAN.has(j) && adaIsian || j === '/lapor/') gambar(j);
