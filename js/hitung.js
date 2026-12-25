@@ -96,6 +96,16 @@ export function kalimatPosisi(q) {
   return `Rapormu ${fmt(Math.abs(q.selisih), 1)} poin di ${q.status === 'atas' ? 'atas' : 'bawah'} alumni`;
 }
 
+/** Golongan pilihan untuk satu siswa. Batas dan naik turunnya dibuat TimbangProdi dan ditulis terbuka di halaman Metode.
+    Mulai dari persaingan, lalu geser satu tingkat menurut posisi rapor terhadap alumni. K = kuota(), c = peluang(), q = posisi(). */
+export const GOLONGAN = ['Berani', 'Sepadan', 'Lebih longgar'];
+export function golongan(K, c, q) {
+  if (K.status === 'luar') return { t: null, sebab: 'kuota' };
+  if (!c) return { t: null, sebab: 'data' };
+  const dasar = c.persen < 15 ? 0 : c.persen < 30 ? 1 : 2, geser = q.status === 'atas' ? 1 : q.status === 'bawah' ? -1 : 0;
+  return { t: c.persen < 5 ? 0 : Math.max(0, Math.min(2, dasar + geser)), dasar, sangat: c.persen < 5 };
+}
+
 /** Aturan dua prodi: salah satunya harus di PTN yang satu provinsi dengan sekolah. */
 export function aturanProvinsi(prov, pilih) {
   const ada = pilih.filter(Boolean);
