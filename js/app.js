@@ -115,6 +115,8 @@ document.addEventListener('click', ev => {
   const a = ev.target.closest('a[href]'); if (!a || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || a.target || a.origin !== location.origin || !a.pathname.startsWith(AKAR) || a.pathname.startsWith(AKAR + 'admin')) return;
   if (a.hash && a.pathname === location.pathname) return; ev.preventDefault(); pergi(a.href);
 });
+/* Kolom cari tetap aktif saat daftar disentuh. Kalau tidak, kartu di bawahnya naik ke atas daftar dan sentuhannya hilang. */
+document.addEventListener('mousedown', ev => { if (ev.target.closest('.saran')) ev.preventDefault(); });
 document.addEventListener('input', ev => {
   const el = ev.target;
   if (el.dataset.isi && el.type !== 'checkbox' && el.tagName !== 'SELECT') { setel(el.dataset.isi, el.value); if (el.getAttribute('aria-invalid')) periksa(el); segarkan('ringkas-rapor', 'kuota', 'ringkas-alumni'); }
@@ -135,7 +137,7 @@ document.addEventListener('keydown', ev => {
   else if (ev.key === 'Enter') { const o = $$('[role=option]', document.getElementById('saran-' + el.dataset.cari)); if (o.length) { ev.preventDefault(); pilihProdi(+el.dataset.cari, o[Math.max(0, saranAktif)].dataset.id); } }
 });
 
-/* ---------- laporan data salah: satu-satunya yang dikirim ke server ---------- */
+/* ---------- laporan data salah: satu-satunya tulisan pengunjung yang dikirim ke server ---------- */
 const dibuka = Date.now();
 document.addEventListener('submit', async ev => {
   if (ev.target.dataset.form !== 'lapor') return; ev.preventDefault();
@@ -147,6 +149,26 @@ document.addEventListener('submit', async ev => {
   b.disabled = false; b.textContent = t; h.hidden = false; h.className = 'pesan ' + (r.success ? 'ok' : 'salah'); h.textContent = r.message; if (r.success) $('#l-isi', f).value = '';
 });
 
+/* ---------- penghitung pengunjung: yang dikirim hanya "ada satu kunjungan", sekali sehari per peramban ---------- */
+function pengunjung() {
+  const el = $('#pengunjung'); if (!el || !GAS) return;
+  const hari = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), bulat = n => Number.isSafeInteger(n) && n >= 0, tebal = n => Object.assign(document.createElement('b'), { textContent: H.ribu(n) });
+  let x = {}, bisa = true; try { x = JSON.parse(localStorage.getItem('tpk')) || {}; localStorage.setItem('tpk', JSON.stringify(x)); } catch (g) { bisa = false; }      // tanpa ingatan, kunjungan tidak dihitung
+  const lukis = d => {
+    if (!d || !bulat(d.total) || !d.total) return;
+    el.replaceChildren(tebal(d.total), ' pengunjung' + (/^\d{4}-\d{2}-\d{2}$/.test(d.mulai) ? ' sejak ' + T.tanggal(d.mulai) : ''), ...(x.t === hari() && bulat(d.hari) ? ['. Hari ini ', tebal(d.hari), '.'] : ['.'])); el.hidden = false;
+  };
+  lukis(x.d); const robot = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent);
+  const kirim = async () => {
+    const h = hari(), baru = bisa && !robot && x.h !== h; if (!baru && x.w > Date.now() - 6e5 && x.t === h) return;                // angka 10 menit terakhir dipakai ulang
+    try {
+      const r = await (await fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'kunjung', payload: { baru, pertama: baru && !x.h } }) })).json(); if (!r.success) return;
+      x = { h: r.data.dihitung ? h : x.h, t: h, w: Date.now(), d: { hari: r.data.hari, total: r.data.total, mulai: String(r.data.mulai || '') } }; lukis(x.d); if (bisa) localStorage.setItem('tpk', JSON.stringify(x));
+    } catch (g) { }                                                          // server tidak terjangkau: web tetap jalan, dicoba lagi di kunjungan berikutnya
+  };
+  setTimeout(() => { if (document.visibilityState === 'visible') kirim(); else document.addEventListener('visibilitychange', kirim, { once: true }); }, 2500);
+}
+
 /* ---------- mulai ---------- */
 $$('a[href]').forEach(a => { if (a.origin === location.origin && !a.getAttribute('href').startsWith('#')) a.setAttribute('href', a.pathname + a.search + a.hash); });   // tautan relatif → tetap, sebelum alamat berubah
 (async function () {
@@ -156,5 +178,5 @@ $$('a[href]').forEach(a => { if (a.origin === location.origin && !a.getAttribute
   await siap; L.p = namaLapor(new URLSearchParams(location.search).get('p'));
   if (tak) { if (!T.halaman(j, D, S, L).takAda) gambar(j); }               // prodi baru yang halamannya belum dicetak
   else if (butuhData(j) && T.PAKAI_ISIAN.has(j) && adaIsian || j === '/lapor/') gambar(j);
-  document.documentElement.dataset.siap = '1';
+  document.documentElement.dataset.siap = '1'; pengunjung();
 })();

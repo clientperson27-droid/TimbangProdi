@@ -10,7 +10,7 @@
   var aman = function (u) { return /^https:\/\/[^\s"'<>]+$/.test(u || '') ? u : ''; };
 
   /* ---------- jaringan ---------- */
-  var BACA = { boot: 1, 'prodi.list': 1, 'lapor.list': 1, 'log.list': 1, 'dok.list': 1, 'rahasia.status': 1, 'ai.list': 1, 'ai.katalog': 1, batch: 1 }, DIAM = { 'impor.pindai': 1, 'impor.sumber': 1, 'ai.rapikan': 1, 'ai.model': 1, 'ai.uji': 1 }, token = '', sibuk = 0, bilah;
+  var BACA = { boot: 1, 'prodi.list': 1, 'lapor.list': 1, 'log.list': 1, 'kunjungan.list': 1, 'dok.list': 1, 'rahasia.status': 1, 'ai.list': 1, 'ai.katalog': 1, batch: 1 }, DIAM = { 'impor.pindai': 1, 'impor.sumber': 1, 'ai.rapikan': 1, 'ai.model': 1, 'ai.uji': 1 }, token = '', sibuk = 0, bilah;
   function muatan(n) { sibuk += n; bilah = bilah || (function () { var b = document.createElement('div'); b.className = 'bilah'; document.body.appendChild(b); return b; })(); bilah.classList.toggle('jalan', sibuk > 0); }
   function kirim(aksi, isi, o, coba) {
     o = o || {}; var c = new AbortController(), t = setTimeout(function () { c.abort(); }, o.batas || 60000);
@@ -54,16 +54,28 @@
   function kunciTombol(b, f) { b.disabled = true; var t = b.innerHTML; b.textContent = 'Sebentar...'; return f().then(function (r) { b.disabled = false; b.innerHTML = t; return r; }); }
   var BOOT = function () { return (Data.c['boot|{}'] || {}).d || { ptn: [], provinsi: [], jenis: [], jenjang: [] }; }, B0 = ['boot', {}], THN = function () { return String((BOOT().situs || {}).tahun || 2027); };
 
+  /* ---------- pengunjung: dimuat terpisah supaya Ringkasan tidak ikut menunggu ---------- */
+  function muatKunjungan() {
+    var tg = function (s) { return new Date(s + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' }); };
+    Data.ambil('kunjungan.list', {}).then(function (d) {
+      var el = $('#kj'); if (!el) return; if (!d.total) { el.innerHTML = '<h2>Pengunjung situs</h2><p class="redup">Belum ada pengunjung yang tercatat. Hitungannya mulai jalan setelah kode web yang baru terpasang.</p>'; return; }
+      var maks = Math.max.apply(null, d.deret.map(function (x) { return x[1]; })) || 1;
+      el.innerHTML = '<h2>Pengunjung situs</h2><div class="angka polos"><div><b>' + ribu(d.hari) + '</b>hari ini</div><div><b>' + ribu(d.kemarin) + '</b>kemarin</div><div><b>' + ribu(d.tujuh) + '</b>7 hari terakhir</div><div><b>' + ribu(d.total) + '</b>orang sejak ' + e(tg(d.mulai)) + '</div></div>' +
+        '<div class="batang" role="img" aria-label="Pengunjung per hari, 14 hari terakhir: ' + e(d.deret.map(function (x) { return tg(x[0]) + ' ' + x[1]; }).join(', ')) + '">' + d.deret.map(function (x, i) { return '<div title="' + e(tg(x[0])) + ': ' + ribu(x[1]) + ' pengunjung"><em>' + (x[1] ? ribu(x[1]) : '') + '</em><i style="height:' + (x[1] ? Math.max(4, Math.round(x[1] / maks * 92)) : 1) + 'px"></i><span>' + (i % 2 ? e(tg(x[0])) : '') + '</span></div>'; }).join('') + '</div>' +
+        '<p class="redup kecil">Satu HP atau laptop dihitung sekali sehari. Angka 7 hari menjumlahkan tiap hari, jadi orang yang datang tiga hari dihitung tiga.</p>';
+    }, function () { var el = $('#kj'); if (el) el.innerHTML = '<h2>Pengunjung situs</h2><p class="redup">Angkanya belum bisa dimuat. Pastikan berkas Kode.gs di Apps Script sudah versi terbaru dan sudah di-deploy ulang.</p>'; });
+  }
+
   /* ---------- halaman ---------- */
   var HAL = {
     ringkasan: { judul: 'Ringkasan', muat: function () { return [B0, ['lapor.list', {}]]; }, gambar: function (b) {
       var p = 0, k = 0, m = 0, c = 0; b.ptn.forEach(function (t) { p += t.prodi; k += t.adaKursi; m += t.adaMinat; if (t.contoh) c += t.prodi; });
       return '<div class="atas"><h1>Ringkasan</h1><div class="aksi">' + (aman(b.url) ? '<a class="tb" target="_blank" rel="noopener" href="' + e(b.url) + '">Buka situs</a>' : '') + '<button class="tb utama" data-a="terbitkan">Terbitkan ke situs</button></div></div>' +
         (b.sandiDiganti ? '' : '<p class="cat awas">Kata sandi masih yang dari setup. <a href="#keamanan">Ganti sekarang</a>, karena sandi itu pernah tampil di log Apps Script.</p>') +
-        '<div class="angka"><div><b>' + ribu(b.ptn.length) + '</b>PTN</div><div><b>' + ribu(p) + '</b>prodi</div><div><b>' + ribu(p - m) + '</b>prodi tanpa angka peminat</div><div><b>' + ribu(b.laporanBaru) + '</b>laporan belum dibaca</div></div>' +
+        '<div class="angka"><div><b>' + ribu(b.ptn.length) + '</b>PTN</div><div><b>' + ribu(p) + '</b>prodi</div><div><b>' + ribu(p - m) + '</b>prodi tanpa angka peminat</div><div><b>' + ribu(b.laporanBaru) + '</b>laporan belum dibaca</div></div><div class="kotak" id="kj"><h2>Pengunjung situs</h2><p class="redup">Memuat angka pengunjung...</p></div>' +
         (c ? '<p class="cat awas">Masih ada ' + ribu(c) + ' prodi contoh dengan angka karangan. Hapus sebelum situs diumumkan. <button class="tb kecil bahaya" data-a="hapus-contoh">Hapus data contoh</button></p>' : '') +
         '<div class="kotak"><h2>Penerbitan</h2><p>Perubahan di sini masuk ke situs setelah diterbitkan. Terakhir: ' + (b.terbitTerakhir ? waktu(b.terbitTerakhir) : 'belum pernah dari panel') + '.</p>' + (b.bisaTerbit ? '' : '<p class="redup">Tombol Terbitkan aktif setelah Deploy Hook Vercel diisi di menu <a href="#keamanan">Keamanan</a>.</p>') + '</div>';
-    } },
+    }, setelah: function () { muatKunjungan(); } },
     data: { judul: 'PTN dan prodi', muat: function (q) { return q ? [B0, ['prodi.list', { ptn: q }]] : [B0]; }, gambar: function (b, P, q) {
       if (!q) return '<div class="atas"><h1>PTN dan prodi</h1><button class="tb utama" data-a="ptn">Tambah PTN</button></div><div class="kotak"><div class="gulir"><table><thead><tr><th>PTN</th><th>Provinsi</th><th class="kn">Prodi</th><th class="kn">Ada kursi</th><th class="kn">Ada peminat</th><th class="kn">Ada sumber</th></tr></thead><tbody>' + b.ptn.map(function (t) { return '<tr class="pilih" data-ke="data/' + e(t.id) + '"><td><a href="#data/' + e(t.id) + '"><b>' + e(t.nama) + '</b></a> ' + (t.contoh ? '<span class="lb contoh">contoh</span>' : '') + '</td><td>' + e(t.provinsi) + '</td><td class="kn">' + ribu(t.prodi) + '</td><td class="kn">' + ribu(t.adaKursi) + '</td><td class="kn">' + ribu(t.adaMinat) + '</td><td class="kn">' + ribu(t.adaSumber) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
       var t = b.ptn.filter(function (x) { return x.id === q; })[0]; if (!t) return '<p class="cat">PTN tidak ditemukan. <a href="#data">Kembali</a></p>';
@@ -190,7 +202,7 @@
   document.addEventListener('submit', function (x) {
     x.preventDefault(); var b = $('button:not([type=button])', x.target);
     if (x.target.dataset.f === 'sandi') { if (v('sbaru') !== v('sulang')) { roti('Kata sandi baru tidak sama.', 'bad'); return; } kunciTombol(b, function () { return api('keamanan.sandi', { nama: v('snama'), lama: $('#slama').value, baru: $('#sbaru').value }); }).then(function (r) { if (kabar(r)) { token = r.data.token; sessionStorage.setItem('tpa_token', token); gambarHal(true); } }); }
-    if (x.target.dataset.f === 'masuk') { var tuju = baca(), M = (HAL[tuju.h] || HAL.ringkasan).muat(tuju.q); if (tuju.h === 'keamanan' || tuju.h === 'catatan') M = [B0]; kunciTombol(b, function () { return kirim('masuk', { nama: v('mn'), sandi: $('#ms').value, _sesudah: M }); }).then(function (r) { if (!r.success) { var g = $('#mg'); g.hidden = false; g.textContent = r.message; $('#ms').value = ''; $('#ms').focus(); return; } token = r.data.token; sessionStorage.setItem('tpa_token', token); Data.c = {}; Data.setelahTulis(M, r.sesudah); rangka(); gambarHal(); setTimeout(function () { Data.dulu([['lapor.list', {}], ['dok.list', {}]]); }, 900); }); }
+    if (x.target.dataset.f === 'masuk') { var tuju = baca(), M = (HAL[tuju.h] || HAL.ringkasan).muat(tuju.q); if (tuju.h === 'keamanan' || tuju.h === 'catatan') M = [B0]; if (tuju.h === 'ringkasan') M = M.concat([['kunjungan.list', {}]]); kunciTombol(b, function () { return kirim('masuk', { nama: v('mn'), sandi: $('#ms').value, _sesudah: M }); }).then(function (r) { if (!r.success) { var g = $('#mg'); g.hidden = false; g.textContent = r.message; $('#ms').value = ''; $('#ms').focus(); return; } token = r.data.token; sessionStorage.setItem('tpa_token', token); Data.c = {}; Data.setelahTulis(M, r.sesudah); rangka(); gambarHal(); setTimeout(function () { Data.dulu([['lapor.list', {}], ['dok.list', {}]]); }, 900); }); }
   });
 
   /* ---------- rangka dan perpindahan menu ---------- */
