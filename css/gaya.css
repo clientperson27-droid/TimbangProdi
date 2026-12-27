@@ -120,6 +120,17 @@ textarea.isian { height: auto; padding: 12px 14px; line-height: 1.5; resize: ver
 .dipilih { display: grid; gap: 8px } .dipilih-atas { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px } .angka3 { display: flex; flex-wrap: wrap; gap: 10px 26px; padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--garis) } dt { font-size: 15px; color: var(--redup) } .angka3 dd { font: 600 18px var(--judul) } .angka3 .pil { font-family: var(--isi) }
 .kartu2 { align-items: start } .melimpah:focus-within { z-index: 3 } .melimpah:has(.saran:not([hidden])) { z-index: 5 }
 
+/* timbang mapel */
+.jenis { margin-top: 18px } .ruas a { display: flex; align-items: center; min-height: 44px; padding: 4px 16px; border-radius: 10px; color: var(--tinta); font-weight: 600; font-size: 16px; text-decoration: none; transition: background .13s } .ruas.terang a { color: #fff } .ruas.terang a:hover { background: rgba(255,255,255,.18) } .ruas.terang a[aria-current] { background: #fff; color: var(--laut) }
+.m-isian { display: grid; gap: 18px } .m-grup { display: grid; gap: 10px } .m-grup h3 { font-size: 17px } .m-cari { align-items: end }
+.keping { display: flex; flex-wrap: wrap; gap: 10px } .keping button { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 6px 18px; border: 2px solid var(--batas); border-radius: 99px; background: var(--lunak); font-weight: 600; font-size: 17px; transition: background .13s }
+.keping button:hover { border-color: var(--biru) } .keping button[aria-pressed=true] { background: var(--kuning); border-color: var(--kuning) } .keping button:disabled { color: var(--redup); border-color: var(--garis); cursor: not-allowed } .keping .ik, .m-map .ik { stroke-width: 3; width: 17px; height: 17px }
+.m-hasil { display: grid; gap: 16px } .m-hasil:empty { display: none } .m-hasil > .tombol { justify-self: center }
+.m-kel { background: var(--kertas); border-radius: var(--r-kartu); padding: 22px 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 16px 28px; filter: drop-shadow(0 8px 14px rgba(16,60,110,.1)) } .m-kel h3 { font-size: 21px; overflow-wrap: anywhere } .m-ket { margin-top: 10px; font-size: 16px; color: var(--redup) } .m-kel .tombol { margin-top: 6px }
+.m-map { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px } .m-map li { display: inline-flex; align-items: center; gap: 5px; padding: 3px 12px; border-radius: 8px; background: #E2EFF8; color: var(--laut); font-size: 15px; font-weight: 600 } .m-map .ya { background: var(--kuning); color: var(--tinta) }
+.m-prodi { margin-top: 20px } .m-prodi h3 { font-size: 18px } .m-prodi p { margin-top: 10px; font-size: 16px } .m-baca h2 { margin-top: 0 }
+.tabel-mapel th, .tabel-mapel td { padding: 11px 14px 11px 0; border-bottom: 1px solid var(--garis); vertical-align: top; text-align: left; overflow-wrap: break-word } .tabel-mapel { table-layout: fixed } .tabel-mapel thead th { font-size: 15px; color: var(--redup) } .tabel-mapel .rumpun th { padding-top: 24px; font: 650 19px/1.3 var(--judul); color: var(--taut) }
+
 /* hasil */
 .strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--kertas); border-radius: var(--r-kartu); margin-bottom: 26px; filter: drop-shadow(0 8px 14px rgba(16,60,110,.13)) } .strip div { padding: 18px 24px } .strip div + div { border-left: 1px solid var(--garis) } .strip dd { font: 650 23px/1.3 var(--judul) } .strip .redup { font: 400 17px var(--isi) }
 .banding { table-layout: fixed } table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums } th { text-align: left; font-weight: 600 }
@@ -150,7 +161,7 @@ form { display: grid; gap: 18px } .madu { position: absolute; left: -9999px }
 @media print { body { background: #fff } .kepala, .kaki, .bilah-cetak, .roti, .lompat { display: none !important } .hal-cetak .wadah, .kertas { padding: 0; max-width: none } .kertas { font-size: 11pt; gap: 11px } .kertas a { color: inherit; text-decoration: none } .kertas .ik { display: none } .pil { background: none !important; color: #000 !important; padding: 0 } }
 
 @media (max-width: 900px) {
-  .dua, .tiga, .kartu2 { grid-template-columns: minmax(0, 1fr) } .jadwal ol { grid-template-columns: 1fr 1fr } .samping { gap: 18px }
+  .dua, .tiga, .kartu2, .m-kel { grid-template-columns: minmax(0, 1fr) } .jadwal ol { grid-template-columns: 1fr 1fr } .samping { gap: 18px }
 }
 @media (max-width: 860px) { #menu { gap: 0 } #menu a { padding: 0 9px; font-size: 15px; white-space: nowrap } }
 @media (max-width: 700px) {
