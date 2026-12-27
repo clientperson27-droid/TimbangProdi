@@ -11,9 +11,9 @@ export function posisiTimbangan(a) {
 }
 /** Timbangan origami. kiri = angka rapor (teks), kanan = nilai tengah alumni atau null. */
 /** Grafik lingkaran peluang: bagian kuning = pendaftar yang dapat kursi. persen null = belum ada datanya. */
-export function cincin(persen, teks, alt) {
+export function cincin(persen, teks, alt, ket = ['rata-rata', 'semua pendaftar']) {
   const lingkar = (k, x = '') => `<circle class="${k}" cx="130" cy="130" r="104" fill="none" stroke-width="30" ${x}></circle>`;
-  return `<svg class="cincin" viewBox="0 0 260 260" role="img" aria-label="${alt}">${persen === null ? lingkar('c-kosong', 'pathLength="100" stroke-dasharray="1.6 1.4"') : lingkar('c-dasar') + lingkar('c-isi', `pathLength="100" stroke-dasharray="${Math.max(0.6, persen).toFixed(2)} 100" transform="rotate(-90 130 130)"`)}<text x="130" y="${persen === null ? 150 : 130}" text-anchor="middle" class="t-berat c-angka" font-size="${persen === null ? 64 : 52}">${teks}</text>${persen === null ? '' : '<text x="130" y="157" text-anchor="middle" class="c-ket" font-size="16.5">rata-rata</text><text x="130" y="178" text-anchor="middle" class="c-ket" font-size="16.5">semua pendaftar</text>'}</svg>`;
+  return `<svg class="cincin" viewBox="0 0 260 260" role="img" aria-label="${alt}">${persen === null ? lingkar('c-kosong', 'pathLength="100" stroke-dasharray="1.6 1.4"') : lingkar('c-dasar') + lingkar('c-isi', `pathLength="100" stroke-dasharray="${Math.max(0.6, persen).toFixed(2)} 100" transform="rotate(-90 130 130)"`)}<text x="130" y="${persen === null ? 150 : 130}" text-anchor="middle" class="t-berat c-angka" font-size="${persen === null ? 64 : /[a-z]/i.test(teks) ? 42 : 52}">${teks}</text>${persen === null ? '' : `<text x="130" y="157" text-anchor="middle" class="c-ket" font-size="16.5">${ket[0]}</text><text x="130" y="178" text-anchor="middle" class="c-ket" font-size="16.5">${ket[1]}</text>`}</svg>`;
 }
 export function timbangan(kiri, kanan, a, alt) {
   const p = posisiTimbangan(a), tali = '<path d="M0 0L-52 84M0 0L52 84" stroke="#FFFFFF" stroke-width="2" fill="none"></path>';

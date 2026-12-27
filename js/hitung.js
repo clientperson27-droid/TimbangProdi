@@ -75,6 +75,8 @@ export function peluang(p) {
   const x = riwayat(p).find(x => x.rasio !== null); if (!x) return null;
   const persen = Math.min(100, x.rasio); return { kursi: x.kursi, tk: x.tahun, minat: x.dasar, tm: x.tm, persen, seratus: Math.round(persen), rasio: x.rasio, ...cap(x.rasio) };
 }
+/** Kursi lebih banyak dari pendaftar tidak ditulis 3.600%, karena angkanya tidak bermakna. */
+export const persenKursi = r => r > 100 ? 'Di atas 100%' : persen(r);
 export function kalimatPeluang(c) { return c.persen >= 100 ? 'Kursinya cukup untuk semua pendaftar' : `${c.seratus < 1 ? 'Kurang dari 1' : 'Sekitar ' + c.seratus} dari 100 pendaftar dapat kursi`; }
 
 export function median(a) {
