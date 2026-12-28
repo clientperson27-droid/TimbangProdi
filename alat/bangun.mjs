@@ -62,7 +62,7 @@ if (KELUAR !== AKAR || asal === 'Apps Script') writeFileSync(join(KELUAR, 'js/si
 writeFileSync(join(KELUAR, 'data/situs.json'), JSON.stringify(SITUS));
 /* Nomor versi di setiap berkas, supaya peramban tidak mencampur kode lama dan baru sesudah terbit. */
 const adm = join(KELUAR, 'admin/index.html'); writeFileSync(adm, readFileSync(adm, 'utf8').replace(/((?:href|src)="\.\.\/(?:css|js)\/[\w-]+\.\w+)(?:\?v=\w+)?"/g, `$1?v=${V}"`));
-if (KELUAR !== AKAR) for (const f of readdirSync(join(KELUAR, 'js'))) { const p = join(KELUAR, 'js', f); writeFileSync(p, readFileSync(p, 'utf8').replace(/(from '\.\/[\w-]+\.js)'/g, `$1?v=${V}'`)); }
+if (KELUAR !== AKAR) for (const f of readdirSync(join(KELUAR, 'js'))) { const p = join(KELUAR, 'js', f); writeFileSync(p, readFileSync(p, 'utf8').replace(/((?:from |import\()'\.\/[\w-]+\.js)'/g, `$1?v=${V}'`)); }
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'self'; base-uri 'none'";
 function cetak(h, akar, badan = '') {
   const kanon = alamat && !h.takAda ? alamat + h.jalur : '', judul = h.judul.includes('TimbangProdi') ? h.judul : `${h.judul} | TimbangProdi`;

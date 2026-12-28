@@ -33,9 +33,11 @@ const jalurDari = u => { let p = u.pathname.startsWith(AKAR) ? '/' + u.pathname.
 function gambar(jalur, o = {}) {
   const h = T.halaman(jalur, D, S, L); pasang(isi, h.isi); isi.className = h.kelas || ''; kini = jalur; document.title = h.judul.includes('TimbangProdi') ? h.judul : h.judul + ' | TimbangProdi';
   $$('#menu a').forEach(a => { const on = T.menuAktif(jalur, T.ikutAlumni(S)) === jalurDari(new URL(a.href)); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
-  tandaiJadwal(); if (!o.diam) validasiSemua();
+  tandaiJadwal(); if (!o.diam) validasiSemua(); if (jalur === '/guru-bk/') bukaGuru();
   return h;
 }
+/** Mode Guru BK dimuat terpisah, supaya siswa tidak ikut mengunduhnya. */
+async function bukaGuru() { try { const G = await import('./guru.js'); await siap; if (kini === '/guru-bk/') G.mulai({ D, isi, pasang, roti, tenang }); } catch (x) { const g = $('[data-guru]', isi); if (g) g.textContent = 'Halaman ini belum bisa dibuka. Periksa koneksi, lalu muat ulang.'; } }
 function gambarUlang(fokus) { gambar(kini); if (fokus) { const x = $(fokus, isi); x && x.focus(); } }
 function segarkan(...nama) { $$('[data-wadah]', isi).forEach(w => { if (nama.length && !nama.includes(w.dataset.wadah)) return; const f = T.WADAH[w.dataset.wadah]; if (f) pasang(w, f(D, S, L)); }); }
 /** Timbang Mapel: isian dan hasil digambar ulang, fokus dikembalikan ke tombol yang ditekan. */
@@ -89,7 +91,10 @@ function bukaSaran(inp) {
   ul.hidden = false; inp.setAttribute('aria-expanded', 'true');
 }
 function gerakSaran(inp, d) { const o = $$('[role=option]', document.getElementById('saran-' + inp.dataset.cari)); if (!o.length) return; saranAktif = (saranAktif + d + o.length) % o.length; o.forEach((x, i) => x.setAttribute('aria-selected', i === saranAktif)); o[saranAktif].scrollIntoView({ block: 'nearest' }); inp.setAttribute('aria-activedescendant', o[saranAktif].id); }
-function pilihProdi(i, id) { S.pilih[i] = id; S.cek = {}; ingat(); segarkan('terpilih-' + i, 'aturan'); $(`[data-aksi=ganti-prodi][data-i="${i}"]`, isi)?.focus(); }
+/** Nilai alumni berlaku untuk satu prodi. Kalau prodinya diganti, nilai lama tidak boleh ikut dipakai. */
+const lamaPilih = ['', ''];
+function isiPilihan(i, id) { const lama = S.pilih[i] || lamaPilih[i], ganti = lama && lama !== id && S.alumni[i].some(a => a.nilai); if (ganti) S.alumni[i] = []; lamaPilih[i] = ''; S.pilih[i] = id; S.cek = {}; ingat(); return ganti; }
+function pilihProdi(i, id) { if (isiPilihan(i, id)) roti('Prodinya berganti, jadi data alumninya dikosongkan.'); segarkan('terpilih-' + i, 'aturan'); $(`[data-aksi=ganti-prodi][data-i="${i}"]`, isi)?.focus(); }
 
 /* ---------- aksi tombol ---------- */
 const AKSI = {
@@ -104,8 +109,11 @@ const AKSI = {
   'hapus-alumni'(b) { S.alumni[S.tab].splice(b.dataset.i, 1); ingat(); gambarUlang('[data-aksi=tambah-alumni]'); },
   'pilih-saran'(b) { pilihProdi(+b.dataset.i, b.dataset.id); },
   cakupan(b) { const i = +b.dataset.i; S.luar[i] = b.dataset.nilai === '1'; ingat(); $$(`[data-aksi=cakupan][data-i="${i}"]`, isi).forEach(x => x.setAttribute('aria-pressed', x === b)); const inp = $('#cari-' + i); inp.focus(); bukaSaran(inp); },
-  'ganti-prodi'(b) { const i = +b.dataset.i; S.pilih[i] = ''; ingat(); segarkan('terpilih-' + i, 'aturan'); $('#cari-' + i)?.focus(); },
-  pilih(b) { const id = b.dataset.id; if (!S.pilih.includes(id)) { const i = !S.pilih[0] ? 0 : 1; const ganti = S.pilih[i]; S.pilih[i] = id; ingat(); roti(ganti ? 'Pilihan 2 diganti.' : `Masuk ke pilihan ${i + 1}.`); } pergi(AKAR + 'prodi/'); },
+  'ganti-prodi'(b) { const i = +b.dataset.i; lamaPilih[i] = S.pilih[i]; S.pilih[i] = ''; ingat(); segarkan('terpilih-' + i, 'aturan'); $('#cari-' + i)?.focus(); },
+  pilih(b) { const id = b.dataset.id; if (!S.pilih.includes(id)) { const i = !S.pilih[0] ? 0 : 1; const ganti = S.pilih[i]; isiPilihan(i, id); roti(ganti ? 'Pilihan 2 diganti.' : `Masuk ke pilihan ${i + 1}.`); } pergi(AKAR + 'prodi/'); },
+  'pakai-kampus'(b) { const i = +b.dataset.i, ada = S.pilih[i], a = isiPilihan(i, b.dataset.id); S.tab = i; ingat(); L.lain = 0; gambar(kini); scrollTo(0, 0); $('h1', isi)?.focus({ preventScroll: true }); roti((ada ? `Pilihan ${i + 1} diganti.` : `Masuk ke pilihan ${i + 1}.`) + (a ? ' Data alumninya dikosongkan.' : '')); },
+  'lain-lagi'() { const n = $$('.kl a', isi).length; L.lain = 60; segarkan('kampus-lain'); $$('.kl a', isi)[Math.min(3, n - 1)]?.focus({ preventScroll: true }); },
+  async bagikan(b) { b.disabled = true; try { const m = await import('./bagikan.js'); await siap; await m.bukaBagikan(D, S, AKAR, roti); } catch (x) { roti('Gambarnya belum bisa dibuat. Coba muat ulang halaman.'); } b.disabled = false; },
   cetak() { print(); },
   simpan() { try { localStorage.setItem('tp', JSON.stringify(S)); roti('Isianmu tersimpan di perangkat ini.'); } catch (x) { roti('Peramban ini tidak mengizinkan penyimpanan.'); } },
   'hapus-semua'(b) { if (b.dataset.yakin !== '1') { b.dataset.yakin = '1'; b.lastChild.textContent = ' Tekan sekali lagi untuk menghapus'; setTimeout(() => { if (b.isConnected) { b.dataset.yakin = ''; b.lastChild.textContent = ' Hapus semua isian'; } }, 4000); return; } clearTimeout(tSimpan); try { sessionStorage.removeItem('tp'); localStorage.removeItem('tp'); } catch (x) { } S = H.kosong(); gambarUlang(); roti('Semua isian sudah dihapus dari perangkat ini.'); },
@@ -185,6 +193,7 @@ $$('a[href]').forEach(a => { if (a.origin === location.origin && !a.getAttribute
   if (T.PAKAI_ISIAN.has(j) && adaIsian && !butuhData(j)) gambar(j);
   $$('[data-tabel]', isi).forEach(el => { const k = el.dataset.tabel; L[k] = el.value; if (k === 'qp' ? el.value : el.value !== 'nama') tabelPtn(); });   // isian yang dikembalikan peramban
   await siap; L.p = namaLapor(new URLSearchParams(location.search).get('p'));
+  if (j === '/guru-bk/' && !tak) await bukaGuru();
   if (tak) { if (!T.halaman(j, D, S, L).takAda) gambar(j); }               // prodi baru yang halamannya belum dicetak
   else if (butuhData(j) && T.PAKAI_ISIAN.has(j) && adaIsian || j === '/lapor/') gambar(j);
   document.documentElement.dataset.siap = '1'; pengunjung();

@@ -2,13 +2,13 @@
    Daftar 59 kelompoknya resmi. Memasukkan nama prodi ke kelompok dikerjakan di sini dari namanya, karena dokumen itu tidak memuat daftar prodi.
    Prodi yang namanya tidak jelas masuk kelompok mana dibiarkan 0 (belum pasti), tidak ditebak. */
 export const DOKUMEN = 'https://admissions.ugm.ac.id/v26/wp-content/uploads/sites/3/2026/01/Salinan-Kepmendikdasmen-Nomor-102_M_2025-Mata-Pelajaran-Pendukung-Program-Studi-SNBP.pdf';
-const ML = 'Matematika Tingkat Lanjut', BI = 'Bahasa Indonesia Tingkat Lanjut', PP = 'Pendidikan Pancasila', ASING = 'Bahasa asing lain';
+const ML = 'Matematika Tingkat Lanjut', BI = 'Bahasa Indonesia Tingkat Lanjut', PP = 'Pendidikan Pancasila', EN = 'Bahasa Inggris Tingkat Lanjut', ASING = 'Bahasa asing lain';
 /** Mapel yang bisa dipilih. Mapel umum dipelajari semua siswa, mapel pilihan tidak. */
-export const PILIHAN = ['Biologi', 'Kimia', 'Fisika', ML, 'Ekonomi', 'Sosiologi', 'Geografi', 'Antropologi', BI, ASING], UMUM = ['Matematika', 'Bahasa Inggris', PP, 'Sejarah', 'Seni Budaya', 'PJOK'];
+export const PILIHAN = ['Biologi', 'Kimia', 'Fisika', ML, 'Ekonomi', 'Sosiologi', 'Geografi', 'Antropologi', BI, EN, ASING], UMUM = ['Matematika', 'Bahasa Inggris', PP, 'Sejarah', 'Seni Budaya', 'PJOK'];
 /** [nomor, kelompok prodi, mapel, tulisan di dokumen kalau tidak sekadar "A dan/atau B"] */
 const R = (nama, ...k) => ({ nama, k });
 export const RUMPUN = [
-  R('Humaniora', [1, 'Seni', ['Seni Budaya']], [2, 'Sejarah', ['Sejarah']], [3, 'Linguistik', [BI, 'Bahasa Inggris']], [4, 'Susastra atau Sastra', [BI, 'Bahasa Inggris', ASING], BI + ' dan/atau bahasa asing yang relevan'], [5, 'Filsafat', ['Sosiologi']]),
+  R('Humaniora', [1, 'Seni', ['Seni Budaya']], [2, 'Sejarah', ['Sejarah']], [3, 'Linguistik', [BI, 'Bahasa Inggris']], [4, 'Susastra atau Sastra', [BI, EN, 'Bahasa Inggris', ASING], BI + ' dan/atau bahasa asing yang relevan'], [5, 'Filsafat', ['Sosiologi']]),
   R('Ilmu Sosial', [6, 'Sosial', ['Sosiologi']], [7, 'Ekonomi', ['Ekonomi', 'Matematika']], [8, 'Pertahanan', [PP]], [9, 'Psikologi', ['Sosiologi', 'Matematika']]),
   R('Ilmu Alam', [10, 'Kimia', ['Kimia']], [11, 'Ilmu atau Sains Kebumian', ['Fisika', ML]], [12, 'Ilmu atau Sains Kelautan', ['Biologi']], [13, 'Biologi', ['Biologi']], [14, 'Biofisika', ['Fisika']], [15, 'Fisika', ['Fisika']], [16, 'Astronomi', ['Fisika', ML]]),
   R('Ilmu Formal', [17, 'Komputer', [ML]], [18, 'Logika', [ML]], [19, 'Matematika', [ML]]),
@@ -17,7 +17,7 @@ export const RUMPUN = [
     [32, 'Pendidikan', [], 'Paling banyak satu mapel yang sesuai dengan prodi kependidikannya'], [33, 'Teknik atau Rekayasa', ['Fisika', 'Kimia', ML], 'Fisika/Kimia dan/atau ' + ML], [34, 'Ilmu atau Sains Lingkungan', ['Biologi']], [35, 'Kehutanan', ['Biologi']],
     [36, 'Ilmu atau Sains Kedokteran', ['Biologi', 'Kimia']], [37, 'Ilmu atau Sains Kedokteran Gigi', ['Biologi', 'Kimia']], [38, 'Ilmu atau Sains Veteriner', ['Biologi', 'Kimia']], [39, 'Ilmu Farmasi', ['Biologi', 'Kimia']], [40, 'Ilmu atau Sains Gizi', ['Biologi', 'Kimia']],
     [41, 'Kesehatan Masyarakat', ['Biologi']], [42, 'Kebidanan', ['Biologi']], [43, 'Keperawatan', ['Biologi']], [44, 'Kesehatan', ['Biologi']], [45, 'Ilmu atau Sains Informasi', [ML]], [46, 'Hukum', ['Sosiologi', PP]], [47, 'Ilmu atau Sains Militer', ['Sosiologi']], [48, 'Urusan Publik', ['Sosiologi']],
-    [49, 'Ilmu atau Sains Keolahragaan', ['PJOK', 'Biologi']], [50, 'Pariwisata', ['Ekonomi', 'Bahasa Inggris', ASING], 'Ekonomi dan/atau Bahasa Inggris Tingkat Lanjut/bahasa asing lainnya'], [51, 'Transportasi', [ML]], [52, 'Bioteknologi, Biokewirausahaan, Bioinformatika', ['Biologi', 'Matematika']],
+    [49, 'Ilmu atau Sains Keolahragaan', ['PJOK', 'Biologi']], [50, 'Pariwisata', ['Ekonomi', EN, ASING], 'Ekonomi dan/atau Bahasa Inggris Tingkat Lanjut/bahasa asing lainnya'], [51, 'Transportasi', [ML]], [52, 'Bioteknologi, Biokewirausahaan, Bioinformatika', ['Biologi', 'Matematika']],
     [53, 'Geografi, Geografi Lingkungan, Sains Informasi Geografi', ['Geografi', 'Matematika']], [54, 'Informatika Medis atau Informatika Kesehatan', ['Biologi', ML]], [55, 'Konservasi Biologi, Hewan Liar, Hutan, dan Sumber Daya Alam', ['Biologi']],
     [56, 'Teknologi Pangan, Teknologi Hasil Pertanian/Peternakan/Perikanan', ['Kimia', 'Biologi']], [57, 'Sains Data', [ML]], [58, 'Sains Perkopian', ['Biologi']], [59, 'Studi Humanitas', ['Antropologi', 'Sosiologi']])
 ];
@@ -53,13 +53,13 @@ const ATURAN = [
   [19, /^(ilmu )?matematika|^fakultas matematika .* matematika/], [15, /^(ilmu )?fisika/], [10, /^(ilmu )?kimia|anali(s|sis) kimia/], [13, /^(ilmu )?biologi|^mikrobiologi|hayati sains/], [51, /^transportasi/]
 ];
 /** Prodi kependidikan: dokumen hanya menulis "mapel yang sesuai". Mapelnya dibaca dari nama prodi, kalau jelas. */
-const GURU = [[/matematika/, [ML, 'Matematika']], [/biologi/, ['Biologi']], [/kimia/, ['Kimia']], [/fisika/, ['Fisika']], [/geografi/, ['Geografi']], [/sejarah/, ['Sejarah']], [/ekonomi|akuntansi/, ['Ekonomi']], [/sosiologi.*antropologi/, ['Sosiologi', 'Antropologi']], [/sosiologi/, ['Sosiologi']], [/antropologi/, ['Antropologi']], [/pancas|kewarganegaraan/, [PP]], [/bahasa inggris/, ['Bahasa Inggris']], [/bahasa (dan sastra |sastra )?indonesia/, [BI]], [/bahasa (arab|jepang|jerman|korea|mandarin|p(e?)rancis)/, [ASING]], [/seni|musik|tari|kriya/, ['Seni Budaya']], [/jasmani|olahraga|penjas/, ['PJOK']]];
+const GURU = [[/matematika/, [ML, 'Matematika']], [/biologi/, ['Biologi']], [/kimia/, ['Kimia']], [/fisika/, ['Fisika']], [/geografi/, ['Geografi']], [/sejarah/, ['Sejarah']], [/ekonomi|akuntansi/, ['Ekonomi']], [/sosiologi.*antropologi/, ['Sosiologi', 'Antropologi']], [/sosiologi/, ['Sosiologi']], [/antropologi/, ['Antropologi']], [/pancas|kewarganegaraan/, [PP]], [/bahasa inggris/, [EN, 'Bahasa Inggris']], [/bahasa (dan sastra |sastra )?indonesia/, [BI]], [/bahasa (arab|jepang|jerman|korea|mandarin|p(e?)rancis)/, [ASING]], [/seni|musik|tari|kriya/, ['Seni Budaya']], [/jasmani|olahraga|penjas/, ['PJOK']]];
 const INGAT = new Map(), polos = n => n.toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\b(psdku|kampus|upi|unesa|kelas internasional)\b.*$/, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
 export function mapelProdi(nama) {
   let x = INGAT.get(nama); if (x) return x;
   const s = polos(nama), a = ATURAN.find(r => r[1].test(s)), no = a ? a[0] : 0, k = KELOMPOK[no]; x = { no, nama: k ? k.nama : '', mapel: [], teks: '', kira: false };
   if (no === 32) { const g = GURU.find(r => r[0].test(s)); x.mapel = g ? g[1] : []; x.kira = !!g; x.teks = g ? g[1].slice(0, 2).join(' atau ') : ''; }
-  else if (no === 4) { const b = /inggris/.test(s) ? 'Bahasa Inggris' : /arab|jepang|jerman|korea|mandarin|cina|tiongkok|p(e?)rancis|rusia|belanda|asing/.test(s) ? ASING : ''; x.mapel = b ? [BI, b] : [BI]; x.teks = b ? k.teks : BI; }
+  else if (no === 4) { const b = /inggris/.test(s) ? [EN, 'Bahasa Inggris'] : /arab|jepang|jerman|korea|mandarin|cina|tiongkok|p(e?)rancis|rusia|belanda|asing/.test(s) ? [ASING] : null; x.mapel = b ? [BI, ...b] : [BI]; x.teks = b ? k.teks : BI; }
   else if (k) { x.mapel = k.mapel; x.teks = k.teks; }
   INGAT.set(nama, x); return x;
 }
