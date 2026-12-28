@@ -169,11 +169,12 @@ document.addEventListener('submit', async ev => {
 /* ---------- penghitung pengunjung: yang dikirim hanya "ada satu kunjungan", sekali sehari per peramban ---------- */
 function pengunjung() {
   const el = $('#pengunjung'); if (!el || !GAS) return;
-  const hari = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), bulat = n => Number.isSafeInteger(n) && n >= 0, tebal = n => Object.assign(document.createElement('b'), { textContent: H.ribu(n) });
+  const hari = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), bulat = n => Number.isSafeInteger(n) && n >= 0;
   let x = {}, bisa = true; try { x = JSON.parse(localStorage.getItem('tpk')) || {}; localStorage.setItem('tpk', JSON.stringify(x)); } catch (g) { bisa = false; }      // tanpa ingatan, kunjungan tidak dihitung
   const lukis = d => {
     if (!d || !bulat(d.total) || !d.total) return;
-    el.replaceChildren(tebal(d.total), ' pengunjung' + (/^\d{4}-\d{2}-\d{2}$/.test(d.mulai) ? ' sejak ' + T.tanggal(d.mulai) : ''), ...(x.t === hari() && bulat(d.hari) ? ['. Hari ini ', tebal(d.hari), '.'] : ['.'])); el.hidden = false;
+    const [total, kini] = el.children, ada = x.t === hari() && bulat(d.hari); total.querySelector('b').textContent = H.ribu(d.total); total.title = /^\d{4}-\d{2}-\d{2}$/.test(d.mulai) ? 'Dihitung sejak ' + T.tanggal(d.mulai) : '';
+    if (ada) kini.querySelector('b').textContent = H.ribu(d.hari); kini.hidden = !ada; el.hidden = false;
   };
   lukis(x.d); const robot = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent);
   const kirim = async () => {
