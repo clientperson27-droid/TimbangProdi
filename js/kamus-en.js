@@ -786,7 +786,14 @@ export const KAMUS = {
 "{p}, akreditasi {a}, kuota belum bisa dihitung.": "{p}, accreditation {a}, quota can’t be calculated yet.",
 "Terima kasih. Laporanmu sudah masuk.": "Thank you. We got your report.",
 "Terima kasih. Laporanmu sudah masuk dan akan dicek.": "Thank you. We got your report and will check it.",
-"Sedang banyak laporan masuk. Coba lagi beberapa menit lagi.": "Many reports are coming in. Try again in a few minutes."
+"Sedang banyak laporan masuk. Coba lagi beberapa menit lagi.": "Many reports are coming in. Try again in a few minutes.",
+"Satu syarat lagi: nilai TKA lengkap, yaitu {n1} mapel wajib dan {n2} mapel pilihan.": "One more requirement: complete TKA scores, meaning {n1} compulsory subjects and {n2} chosen subjects.",
+"Masuk kuota saja belum cukup": "Being within the quota is not enough",
+"Siswa eligible SNBP {n} harus memenuhi dua syarat sekaligus:": "An eligible student for SNBP {n} must meet two requirements at once:",
+"Peringkatnya masuk kuota sekolah.": "Their rank is within the school’s quota.",
+"Nilai Tes Kemampuan Akademik (TKA) lengkap: Bahasa Indonesia, Matematika, Bahasa Inggris, dan {n1} mapel pilihan.": "Complete scores in the Academic Ability Test (TKA): Indonesian, Mathematics, English, and {n1} chosen subjects.",
+"Dokumen SNPMB tidak menyebut nilai TKA minimal. Kalau ada nilai yang kosong, tanyakan ke sekolah. Sumber:": "The SNPMB document does not state a minimum TKA score. If a score is missing, ask your school. Source:",
+"Nilai TKA-ku sudah lengkap di data sekolah?": "Are my TKA scores complete in the school’s records?"
 };
 export const MAPEL = {
 "Matematika": "Mathematics",
