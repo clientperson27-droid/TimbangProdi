@@ -90,6 +90,7 @@ ${h.noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}${situs.go
 <link rel="apple-touch-icon" href="/img/rm-ikon-180.png">
 <link rel="preload" href="/font/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/gaya.css?v=${V}">
+<script src="/js/awal.js?v=${V}"></script>
 <script src="/js/config.js?v=${V}"></script>
 <script type="module" src="/js/app.js?v=${V}"></script>
 ${situsLd}${ld}</head>

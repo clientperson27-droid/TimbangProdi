@@ -3,6 +3,7 @@
 import * as H from './hitung.js';
 import { SITUS } from './situs.js';
 import { LOGO, ik } from './seni.js';
+import { T as TJ } from './bahasa.js';
 
 const L = 1080, T = 1920, WARNA = [['#F2994A', '#3B1D00'], ['#FFC83D', '#3A2B00'], ['#187A52', '#FFFFFF']], PERSAINGAN = { sk: ['#FDE0DC', '#8C1D18'], kt: ['#FDEBD3', '#7A4100'], sd: ['#FFF3C9', '#5F4700'], lg: ['#DDF1E8', '#14503B'] };
 const muatGambar = u => new Promise((ok, tak) => { const g = new Image(); g.onload = () => ok(g); g.onerror = tak; g.src = u; });
@@ -37,7 +38,7 @@ export function isiKartu(D, S) {
     const o = { nama: p.nama + (p.jenjang === 'S1' ? '' : ` (${p.jenjang})`), ptn: p.namaPtn };
     if (!c) return { ...o, persen: null, label: '', warna: null, besar: k.kursi === null ? '-' : `${H.ribu(k.kursi)} kursi`, baris: k.kursi === null ? ['Kursi dan pendaftar', 'belum ada datanya'] : [`Tahun ${k.tahun}`, 'Pendaftar belum ada datanya'] };
     return { ...o, persen: c.rasio, label: g.t === null ? c.label : H.GOLONGAN[g.t], warna: g.t === null ? PERSAINGAN[c.kode] : WARNA[g.t], besar: H.persenKursi(c.rasio), baris: [`${H.ribu(c.kursi)} kursi (${c.tk})`, `${H.ribu(c.minat)} pendaftar (${c.tm})`] };
-  }).filter(Boolean).map((o, i, a) => ({ ...o, ke: a.length > 1 ? `Pilihan ${i + 1}` : 'Pilihanku' }));
+  }).filter(Boolean).map((o, i, a) => ({ ...o, ke: TJ(a.length > 1 ? `Pilihan ${i + 1}` : 'Pilihanku'), label: TJ(o.label), besar: TJ(o.besar), baris: o.baris.map(TJ) }));
 }
 export async function gambarHasil(daftar, akar, alamat) {
   const cv = document.createElement('canvas'); cv.width = L; cv.height = T; const c = cv.getContext('2d');
@@ -45,10 +46,10 @@ export async function gambarHasil(daftar, akar, alamat) {
   const g = c.createLinearGradient(0, 0, 0, T); [[0, '#0A5DA3'], [.52, '#1470B9'], [.8, '#6DBBE6'], [1, '#FCEBCB']].forEach(x => g.addColorStop(...x)); c.fillStyle = g; c.fillRect(0, 0, L, T);
   c.drawImage(awan, 742, 178, 420, 198); c.drawImage(gunung, -560, T - 136 - 372, 2300, 372);
   const s = 92 / 38; c.save(); c.translate(72, 72); c.scale(s, s); for (const m of LOGO.matchAll(/<path d="([^"]+)" fill="([^"]+)"/g)) { c.fillStyle = m[2]; c.fill(new Path2D(m[1])); } c.restore();
-  c.textBaseline = 'alphabetic'; c.fillStyle = '#fff'; c.font = judul(47); c.fillText('TimbangProdi', 184, 130); c.font = judul(92); c.fillText('Pilihanku di', 72, 292); c.fillText(`SNBP ${SITUS.tahun}`, 72, 396);
+  c.textBaseline = 'alphabetic'; c.fillStyle = '#fff'; c.font = judul(47); c.fillText('TimbangProdi', 184, 130); c.font = judul(92); c.fillText(TJ('Pilihanku di'), 72, 292); c.fillText(`SNBP ${SITUS.tahun}`, 72, 396);
   const tinggi = daftar.map(o => pilihan(c, 0, 0, 936, o, false)); let y = 462 + (daftar.length === 1 ? 60 : 0); daftar.forEach((o, i) => { pilihan(c, 72, y, 936, o, true); y += tinggi[i] + 32; });
-  c.fillStyle = '#fff'; c.font = teksBiasa(32, 500); c.fillText('Persen adalah peluang rata-rata semua pendaftar,', 72, y + 34); c.fillText('bukan jaminan diterima.', 72, y + 78);
-  c.fillStyle = '#0A2F52'; c.fillRect(0, T - 136, L, 136); c.fillStyle = '#DCECF8'; c.font = teksBiasa(35); c.fillText('Timbang pilihanmu di', 72, T - 56); c.fillStyle = '#FFC83D'; c.font = judul(46); c.textAlign = 'right'; c.fillText(alamat, L - 72, T - 53);
+  c.fillStyle = '#fff'; c.font = teksBiasa(32, 500); c.fillText(TJ('Persen adalah peluang rata-rata semua pendaftar,'), 72, y + 34); c.fillText(TJ('bukan jaminan diterima.'), 72, y + 78);
+  c.fillStyle = '#0A2F52'; c.fillRect(0, T - 136, L, 136); c.fillStyle = '#DCECF8'; c.font = teksBiasa(35); c.fillText(TJ('Timbang pilihanmu di').trim(), 72, T - 56); c.fillStyle = '#FFC83D'; c.font = judul(46); c.textAlign = 'right'; c.fillText(alamat, L - 72, T - 53);
   return cv;
 }
 /** Jendela pratinjau. Berbagi dan menyimpan baru terjadi setelah tombolnya ditekan. */
@@ -57,12 +58,12 @@ export async function bukaBagikan(D, S, akar, roti) {
   const blob = await new Promise(ok => cv.toBlob(ok, 'image/png')), nama = `pilihan-snbp-${SITUS.tahun}.png`, berkas = new File([blob], nama, { type: 'image/png' }), bisa = !!(navigator.canShare && navigator.canShare({ files: [berkas] }));
   const d = document.createElement('dialog'); d.className = 'lembar'; d.setAttribute('aria-labelledby', 'j-bagi');
   d.innerHTML = `<div class="lembar-atas"><h2 id="j-bagi">Bagikan hasil</h2><button type="button" class="tombol-ikon" data-d="tutup" aria-label="Tutup">${ik('tutup')}</button></div><div class="lembar-gbr"></div><p class="kecil-teks">Nilai rapor dan peringkatmu tidak ada di gambar ini.</p><div class="lembar-aksi">${bisa ? `<button type="button" class="cta" data-d="bagi">${ik('bagikan')} Bagikan</button>` : ''}<button type="button" class="${bisa ? 'tombol' : 'cta'}" data-d="unduh">${ik('unduh')} Simpan gambar</button></div>`;
-  cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', daftar.map(o => `${o.ke}: ${o.nama}, ${o.ptn}, ${o.persen === null ? 'peluang belum ada datanya' : 'peluang rata-rata ' + o.besar}`).join('. ')); d.querySelector('.lembar-gbr').append(cv);
+  cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', daftar.map(o => `${o.ke}: ${o.nama}, ${o.ptn}, ${TJ(o.persen === null ? 'peluang belum ada datanya' : 'peluang rata-rata ' + o.besar)}`).join('. ')); d.querySelector('.lembar-gbr').append(cv);
   d.addEventListener('click', async ev => {
     const a = ev.target === d ? 'tutup' : ev.target.closest('[data-d]')?.dataset.d; if (!a) return;
     if (a === 'tutup') d.close();
     else if (a === 'unduh') { const u = URL.createObjectURL(blob), t = document.createElement('a'); t.href = u; t.download = nama; document.body.append(t); t.click(); t.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000); d.close(); roti('Gambar tersimpan di perangkatmu.'); }
-    else try { await navigator.share({ files: [berkas], title: 'Pilihanku di SNBP ' + SITUS.tahun }); d.close(); } catch (x) { if (x.name !== 'AbortError') roti('Belum bisa dibagikan. Coba simpan gambarnya dulu.'); }
+    else try { await navigator.share({ files: [berkas], title: TJ('Pilihanku di SNBP ' + SITUS.tahun) }); d.close(); } catch (x) { if (x.name !== 'AbortError') roti('Belum bisa dibagikan. Coba simpan gambarnya dulu.'); }
   });
   d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal();
 }

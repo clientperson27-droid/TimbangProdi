@@ -21,3 +21,7 @@ Web untuk menimbang pilihan prodi SNBP 2027. Dibuat oleh RM Digital Studio, tida
 | `ptn/`, `rapor/`, dan lainnya | Hasil cetakan. Jangan diedit langsung, akan tertimpa |
 
 Mencetak ulang di komputer sendiri: `node alat/bangun.mjs` (Node 20 ke atas, tanpa pustaka tambahan).
+
+## Bahasa Inggris dan mode gelap
+Tombol bendera dan matahari/bulan ada di menu atas. Terjemahannya di `js/kamus-en.js`: kiri kalimat Indonesia, kanan bahasa Inggrisnya. Kalimat yang belum ada di sana tetap tampil dalam bahasa Indonesia, termasuk tulisan baru dari panel Tampilan situs. Warna mode gelap ada di bagian bawah `css/gaya.css`. Panel admin tidak ikut.
+Pustaka: i18next 27.2.17 (MIT) dan circle-flags 2.8.3 (MIT), disimpan di situs ini.

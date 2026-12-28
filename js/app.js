@@ -4,6 +4,7 @@ import * as H from './hitung.js';
 import * as T from './tampilan.js';
 import { posisiTimbangan } from './seni.js';
 import { SITUS } from './situs.js';
+import { gantiBahasa, gantiMode, mulaiRagam } from './bahasa.js';
 
 if (self !== top) { try { top.location = self.location.href; } catch (x) { document.documentElement.hidden = true; } }
 const AKAR = new URL('../', import.meta.url).pathname, CFG = window.APP_CONFIG || {}, GAS = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$|^http:\/\/localhost:\d+\//.test(CFG.GAS_URL || '') ? CFG.GAS_URL : '';
@@ -98,6 +99,8 @@ function pilihProdi(i, id) { if (isiPilihan(i, id)) roti('Prodinya berganti, jad
 
 /* ---------- aksi tombol ---------- */
 const AKSI = {
+  async bahasa(b) { if (!await gantiBahasa(b.dataset.nilai)) roti('Bahasa Inggris belum bisa dimuat. Periksa koneksi, lalu coba lagi.'); },
+  mode(b) { gantiMode(b); },
   menu(b) { const m = $('#menu').classList.toggle('buka'); b.setAttribute('aria-expanded', m); },
   setel(b) { const j = b.dataset.jalur, v = b.dataset.nilai, lama = $('.timbangan', isi)?.dataset.sudut; setel(j, /^(semAktif|tab)$/.test(j) ? +v : j === 'sekolah.akre' && S.sekolah.akre === v ? '' : v); if (j === 'sekolah.akre') { $$('[data-jalur="sekolah.akre"]', isi).forEach(x => x.setAttribute('aria-pressed', S.sekolah.akre === x.dataset.nilai)); segarkan('kuota'); return; } gambarUlang(`[data-jalur="${j}"][data-nilai="${v}"]`); if (j === 'tab' && lama !== undefined) { const s = $('.timbangan', isi); s && miringkan(s, +lama, +s.dataset.sudut); } },
   dukung(b) { const m = S.mapel[b.dataset.i]; m.dukung = !m.dukung; ingat(); gambarUlang(`[data-aksi=dukung][data-i="${b.dataset.i}"]`); },
@@ -161,7 +164,7 @@ document.addEventListener('submit', async ev => {
   const f = ev.target, v = i => $('#' + i, f).value.trim(), g = (i, t) => { const p = $('#g-' + i, f); p.textContent = t; p.hidden = !t; $('#' + i, f).setAttribute('aria-invalid', !!t); return !t; };
   const ok = [g('l-hal', v('l-hal') ? '' : 'Tulis nama PTN atau prodinya'), g('l-isi', v('l-isi').length >= 10 ? '' : 'Jelaskan minimal 10 huruf'), g('l-src', !v('l-src') || /^https:\/\/\S+\.\S+$/.test(v('l-src')) ? '' : 'Tautan harus diawali https://')];
   if (ok.includes(false)) { $('[aria-invalid=true]', f)?.focus(); return; }
-  const b = $('button[type=submit]', f), h = $('[data-hasil-form]', f), t = b.textContent; b.disabled = true; b.textContent = 'Mengirim...'; let r;
+  const b = $('button[type=submit]', f), h = $('[data-hasil-form]', f), t = 'Kirim laporan'; b.disabled = true; b.textContent = 'Mengirim...'; let r;
   try { r = await (await fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'lapor.kirim', payload: { halaman: v('l-hal'), isi: v('l-isi'), sumber: v('l-src'), web: v('l-web'), lama: Date.now() - dibuka } }) })).json(); } catch (x) { r = { success: false, message: 'Laporan belum terkirim. Periksa koneksi, lalu coba lagi.' }; }
   b.disabled = false; b.textContent = t; h.hidden = false; h.className = 'pesan ' + (r.success ? 'ok' : 'salah'); h.textContent = r.message; if (r.success) $('#l-isi', f).value = '';
 });
@@ -188,6 +191,7 @@ function pengunjung() {
 }
 
 /* ---------- mulai ---------- */
+mulaiRagam();
 $$('a[href]').forEach(a => { if (a.origin === location.origin && !a.getAttribute('href').startsWith('#')) a.setAttribute('href', a.pathname + a.search + a.hash); });   // tautan relatif → tetap, sebelum alamat berubah
 (async function () {
   const j = jalurDari(location), adaIsian = JSON.stringify(S) !== JSON.stringify(H.kosong()), tak = document.body.dataset.hal === '404'; kini = j; L.gas = !!GAS; L.ptn = (/^\/ptn\/([a-z0-9-]+)\/$/.exec(j) || [])[1]; tandaiJadwal();   // halaman PTN yang dibuka langsung tidak lewat gambar()
