@@ -100,6 +100,7 @@ textarea.isian { height: auto; padding: 12px 14px; line-height: 1.5; resize: ver
 /* tata letak alur */
 .isi-hal { padding-top: 26px; padding-bottom: 60px; display: grid; gap: 26px } .isi-hal > * { min-width: 0 }
 .dua { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(290px, 1fr); gap: 26px; align-items: start } .dua > * { min-width: 0 } .samping { display: grid; gap: 20px }
+.kuota-resmi { margin-bottom: 26px } .kuota-resmi .kartu-isi { gap: 14px } .kuota-resmi ol { list-style: decimal; padding-left: 22px; display: grid; gap: 6px; max-width: 72ch } .kuota-resmi p { max-width: 72ch } .kuota-resmi .redup { font-size: 16px }
 .tumpuk { display: grid; gap: 12px } .dua > .tumpuk { gap: 26px; align-content: start }
 .label-pilihan { display: grid; gap: 10px; padding-bottom: 20px; border-bottom: 1px solid var(--garis) } .lp-judul { font-weight: 600 } .lp-skala { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 6px; max-width: 620px }
 .lp-skala li { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; padding: 4px 8px; border-radius: var(--r); background: #E8EFF4; color: var(--redup); font: 600 15px/1.2 var(--judul); text-align: center } .lp-skala .ik { width: 18px; height: 18px; stroke-width: 3 } .lp-skala .ini { font-size: 17px; font-weight: 700 }

@@ -36,13 +36,15 @@ function saring(J) { J = H.buka(J);
   return { versi: teks(J.versi, 40), ptn, prodi };
 }
 const tglSah = t => /^\d{4}-\d{2}-\d{2}$/.test(t || '') && !isNaN(Date.parse(t)), bulatDi = (v, a, b, lama) => Number.isInteger(+v) && +v >= a && +v <= b ? +v : lama;
+/** Bawaan sebelum kuota diumumkan. Kalau panel masih menyimpannya, dipakai kalimat yang baru. */
+const KET_LAMA = 'Angka resmi tiap sekolah diumumkan 29 Desember 2026, dan sekolah bisa menyanggah sampai 15 Januari 2027.';
 /** Tulisan dari panel admin, menu Tampilan situs. Yang kosong atau salah bentuk memakai bawaan js/situs.js. */
 function pakaiSitus(x) {
   const B = SITUS, t = (k, n) => teks(x[k], n) || B[k], q = x.kuota || {};
   const jadwal = Array.isArray(x.jadwal) ? x.jadwal.filter(j => j && teks(j.k, 80) && tglSah(j.a)).slice(0, 6).map(j => ({ k: teks(j.k, 80), a: j.a, b: tglSah(j.b) && j.b > j.a ? j.b : '', ...(j.s ? { s: 1 } : {}) })) : B.jadwal;
   const tanya = Array.isArray(x.tanya) ? x.tanya.filter(j => j && teks(j.t, 160) && teks(j.j, 800)).slice(0, 8).map(j => ({ t: teks(j.t, 160), j: teks(j.j, 800) })) : B.tanya;
   for (const k of ['A', 'B', 'C']) B.kuota[k] = bulatDi(q[k], 1, 100, B.kuota[k]);
-  Object.assign(B, { tahun: bulatDi(x.tahun, 2020, 2100, B.tahun), judul: t('judul', 80), tebal: t('tebal', 80), kalimat: t('kalimat', 200), gJudul: t('gJudul', 80), gKet: t('gKet', 220), jadwal, tambah: bulatDi(x.tambah, 0, 50, B.tambah), ketKuota: t('ketKuota', 300), tanya, sumber: /^https:\/\/[^\s"'<>]+$/.test(x.sumber || '') ? teks(x.sumber, 400) : B.sumber });
+  Object.assign(B, { tahun: bulatDi(x.tahun, 2020, 2100, B.tahun), judul: t('judul', 80), tebal: t('tebal', 80), kalimat: t('kalimat', 200), gJudul: t('gJudul', 80), gKet: t('gKet', 220), jadwal, tambah: bulatDi(x.tambah, 0, 50, B.tambah), ketKuota: x.ketKuota === KET_LAMA ? B.ketKuota : t('ketKuota', 300), tanya, sumber: /^https:\/\/[^\s"'<>]+$/.test(x.sumber || '') ? teks(x.sumber, 400) : B.sumber });
 }
 let J = JSON.parse(readFileSync(join(AKAR, 'data/prodi.json'))), asal = 'data/prodi.json';
 if (gas && !env.TANPA_GAS) {

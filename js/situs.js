@@ -16,7 +16,7 @@ export const SITUS = {
   ],
   kuota: { A: 40, B: 30, C: 20 },
   tambah: 5,
-  ketKuota: 'Angka resmi tiap sekolah diumumkan 29 Desember 2026, dan sekolah bisa menyanggah sampai 15 Januari 2027.',
+  ketKuota: 'SNPMB mengumumkan kuota tiap sekolah pada 29 Desember 2026. Kalau angkanya tidak cocok, sekolah bisa menyanggah sampai 15 Januari 2027.',
   tanya: [
     { t: 'Apa saja yang dinilai di SNBP 2027?', j: 'Rata-rata rapor semua mapel berbobot paling sedikit 50%. Sisanya, paling banyak 50%, dari nilai rapor maksimal dua mapel pendukung prodi, portofolio, dan/atau prestasi. Pembagian persisnya ditentukan tiap PTN.' },
     { t: 'Apakah TKA wajib untuk SNBP 2027?', j: 'Ya. Pendaftar SNBP 2027 harus punya nilai lengkap Tes Kemampuan Akademik (TKA). Dokumen resmi SNPMB menyebut TKA sebagai syarat, dan tidak mencantumkan bobotnya dalam penilaian.' },
