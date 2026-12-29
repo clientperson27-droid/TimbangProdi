@@ -217,21 +217,20 @@ form { display: grid; gap: 18px } .madu { position: absolute; left: -9999px }
 /* ---------- tombol bahasa dan mode terang gelap ---------- */
 :root { --alur: #DDEBF5; color-scheme: light }
 .kepala .wadah { justify-content: flex-start } .kepala #menu { margin-left: auto }
-.alat { display: flex; align-items: center; gap: 8px }
+.alat { display: flex; align-items: center; gap: 8px; flex: none }          /* tampilannya kecil, daerah sentuhnya tetap 44 piksel lewat ::after */
 .bahasa { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 2px; border-radius: 99px; background: var(--alur); isolation: isolate }
-.bahasa::before { content: ""; position: absolute; z-index: -1; inset: 2px auto 2px 2px; width: calc(50% - 2px); border-radius: 99px; background: var(--kertas); box-shadow: 0 2px 6px rgba(10,47,82,.24); transition: transform .28s cubic-bezier(.3,1.35,.5,1) } [lang=en] .bahasa::before { transform: translateX(100%) }
-.bahasa button { display: flex; align-items: center; gap: 7px; min-width: 44px; height: 44px; padding: 0 11px 0 9px; border: 0; background: none; border-radius: 99px; font: 700 14px var(--isi); color: var(--redup) } .bahasa button[aria-pressed=true] { color: var(--tinta) }
-.bahasa img { width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(10,47,82,.18); transition: opacity .2s, transform .2s } .bahasa button[aria-pressed=false] img { opacity: .5; transform: scale(.86) } .bahasa button:hover img { opacity: 1 }
-.mode { width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--alur); color: var(--tinta) }
-.mode svg { width: 25px; height: 25px; overflow: visible; fill: currentColor } .mode .sinar { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; transform-origin: 12px 12px; transition: transform .45s cubic-bezier(.3,1.35,.5,1), opacity .25s } .mode .bola { transform-origin: 12px 12px; transition: transform .45s cubic-bezier(.3,1.35,.5,1) } .mode .gigit { transform: translate(12px, -10px); transition: transform .45s cubic-bezier(.3,1,.4,1) }
+.bahasa::before { content: ""; position: absolute; z-index: -1; inset: 2px auto 2px 2px; width: calc(50% - 2px); border-radius: 99px; background: var(--kertas); box-shadow: 0 1px 4px rgba(10,47,82,.22); transition: transform .28s cubic-bezier(.3,1.35,.5,1) } [lang=en] .bahasa::before { transform: translateX(100%) }
+.bahasa button { display: flex; align-items: center; position: relative; gap: 5px; min-width: 32px; height: 28px; padding: 0 9px 0 6px; border: 0; background: none; border-radius: 99px; font: 700 12.5px var(--isi); color: var(--redup) } .bahasa button::after, .mode::after { content: ""; position: absolute; inset: -8px 0 } .bahasa button:first-child::after { left: -6px } .mode::after { inset: -6px } .bahasa button[aria-pressed=true] { color: var(--tinta) }
+.bahasa img { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(10,47,82,.18); transition: opacity .2s, transform .2s } .bahasa button[aria-pressed=false] img { opacity: .5; transform: scale(.86) } .bahasa button:hover img { opacity: 1 }
+.mode { position: relative; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--alur); color: var(--tinta) }
+.mode svg { width: 18px; height: 18px; overflow: visible; fill: currentColor } .mode .sinar { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; transform-origin: 12px 12px; transition: transform .45s cubic-bezier(.3,1.35,.5,1), opacity .25s } .mode .bola { transform-origin: 12px 12px; transition: transform .45s cubic-bezier(.3,1.35,.5,1) } .mode .gigit { transform: translate(12px, -10px); transition: transform .45s cubic-bezier(.3,1,.4,1) }
 [data-tema=gelap] .mode .sinar { transform: rotate(60deg) scale(.3); opacity: 0 } [data-tema=gelap] .mode .bola { transform: scale(1.75) } [data-tema=gelap] .mode .gigit { transform: none }
 .tunggu #isi, .tunggu #menu, .tunggu .kaki { visibility: hidden }          /* kamus Inggris sedang dimuat, paling lama 2,5 detik */
 @media (max-width: 700px) { [lang=en] .tabel-prodi td[data-le]::before { content: attr(data-le) } }
-@media (max-width: 1120px) { #menu a { white-space: nowrap; padding: 0 9px } .kepala .wadah { gap: 12px } .bahasa button span { display: none } .bahasa button { padding: 0; justify-content: center } }
+@media (max-width: 1120px) { #menu a { white-space: nowrap; padding: 0 9px } .kepala .wadah { gap: 12px } .bahasa button span { display: none } .bahasa button { min-width: 36px; padding: 0; justify-content: center } }
 @media (max-width: 930px) { .buka-menu { display: grid; order: 3 } #menu { display: none; position: absolute; inset: 100% 0 auto; background: var(--kertas); flex-direction: column; gap: 0; padding: 6px 16px 16px; box-shadow: 0 16px 24px rgba(16,60,110,.2) } #menu.buka { display: flex } #menu a { min-height: 50px; padding: 0 8px; font-size: 16px } #menu a[aria-current] { box-shadow: inset 4px 0 var(--biru); padding-left: 16px } .kepala .wadah { gap: 10px } .kepala #menu { margin-left: 0 } .alat { margin-left: auto } }
-@media (max-width: 430px) { .kepala .wadah { padding: 0 10px; gap: 2px } .alat { gap: 6px } .merek { gap: 6px; font-size: 16px } .merek .logo { width: 30px; height: 27px } .mode { width: 46px; height: 46px } }
-@media (max-width: 372px) { .merek { font-size: 15px } .mode { width: 44px; height: 44px } .alat { gap: 4px } }
-@media (max-width: 345px) { .merek { min-width: 44px } .merek span { display: none } }
+@media (max-width: 430px) { .kepala .wadah { padding: 0 10px; gap: 2px } .alat { gap: 6px } .merek { gap: 6px; font-size: 16px } .merek .logo { width: 30px; height: 27px } }
+@media (max-width: 345px) { .merek { font-size: 15px } .bahasa button { min-width: 31px } }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal } ::view-transition-old(root) { z-index: 1 } ::view-transition-new(root) { z-index: 2 }
 
 /* ---------- mode gelap: langit yang sama, malam hari. Hanya di layar, cetakan selalu putih ---------- */
