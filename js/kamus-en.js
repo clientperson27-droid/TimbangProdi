@@ -75,7 +75,6 @@ export const KAMUS = {
 "Privasi": "Privacy",
 "Tentang": "About",
 "Laporkan data": "Report data",
-"Dibuat oleh RM Digital Studio": "Made by RM Digital Studio",
 "pengunjung": "visitors",
 "hari ini": "today",
 "Dihitung sejak {t}": "Counted since {t}",
