@@ -44,12 +44,12 @@ export function rapor(S) {
   return { perSem, rata: rata === null ? null : bulat(rata), dukung: dukung === null ? null : bulat(dukung), terisi: isi.length, jumlahNilai, tren };
 }
 
-/** Perkiraan jumlah siswa eligible. Pembulatan ke bawah = angka yang aman. */
+/** Perkiraan jumlah siswa eligible. Dibulatkan ke atas seperti snpmb.id (dicek 29 Des 2026: 41 x 30% = 13, 26 x 20% = 6, 426 x 40% = 171). */
 export function kuota(sk) {
   const pct = (KUOTA[sk.akre] || 0) + (sk.erapor && KUOTA[sk.akre] ? SITUS.tambah : 0);
   const siswa = bilangan(sk.siswa, 5000), rank = bilangan(sk.rank, 5000);
   if (!pct || !siswa) return { pct, siswa, rank, jumlah: null, status: 'kurang' };
-  const jumlah = Math.floor(siswa * pct / 100);
+  const jumlah = Math.ceil(siswa * pct / 100);
   const status = rank === null ? 'tanpa-rank' : rank > siswa ? 'rank-salah' : rank <= jumlah ? 'masuk' : 'luar';
   return { pct, siswa, rank, jumlah, status };
 }
